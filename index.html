@@ -210,6 +210,37 @@
               </button>
             </div>
           </div>
+
+          <!-- Riwayat Penyakit (Opsional) -->
+          <div class="pt-0.5">
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Riwayat Penyakit (Opsional)</label>
+              <span id="diseaseSelectedCount" class="text-[10px] font-semibold text-teal-700">Tidak ada</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="diseaseChipsContainer">
+              <button type="button" data-disease="Hipertensi" class="disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                💓 Hipertensi
+              </button>
+              <button type="button" data-disease="Diabetes" class="disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                🩸 Diabetes
+              </button>
+              <button type="button" data-disease="Kolesterol" class="disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                🧪 Kolesterol
+              </button>
+              <button type="button" data-disease="Asam Urat" class="disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                🦴 Asam Urat
+              </button>
+              <button type="button" data-disease="Jantung" class="disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                🫀 Jantung
+              </button>
+              <button type="button" data-disease="Ginjal" class="disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                🫘 Ginjal
+              </button>
+              <button type="button" data-disease="Asma/GERD" class="disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+                🫁 Asma/GERD
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -825,38 +856,43 @@
     let profileState = {
       age: 'Dewasa (18–59 th)',
       gender: 'Laki-laki',
-      femaleCondition: 'Normal'
+      femaleCondition: 'Normal',
+      diseases: []
     };
 
     let uploadedPhotoBase64 = '';
     let uploadedPhotoMime = 'image/jpeg';
-    let currentManualCategory = 'bp';
-    let activeReport = null;
+    let currentActiveReport = null;
     let consultChatHistory = [];
-    let deferredPwaPrompt = null;
+    let deferredInstallPrompt = null;
 
     // =========================================================================
-    // 2. MANAJEMEN API KEY GEMINI (BYOK + VALIDASI LIVE)
+    // 2. MANAJEMEN API KEY GEMINI (BYOK)
     // =========================================================================
-    function getSavedApiKey() {
-      const val = localStorage.getItem(API_KEY_STORAGE_KEY);
-      return val && val.trim() !== '' ? val.trim() : '';
+    function getStoredApiKey() {
+      const saved = localStorage.getItem(API_KEY_STORAGE_KEY);
+      if (saved && saved.trim() !== '') return saved.trim();
+      if (typeof window.GEMINI_API_KEY === 'string' && window.GEMINI_API_KEY.trim() !== '') {
+        return window.GEMINI_API_KEY.trim();
+      }
+      return '';
     }
 
     function updateApiKeyUiStatus() {
-      const key = getSavedApiKey();
+      const key = getStoredApiKey();
       const dot = document.getElementById('apiKeyStatusDot');
       const demoBanner = document.getElementById('demoPromoBanner');
-
       if (dot) {
         dot.className = key
           ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white absolute -top-0.5 -right-0.5'
           : 'w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white absolute -top-0.5 -right-0.5';
       }
-
       if (demoBanner) {
-        if (key) demoBanner.classList.add('hidden');
-        else demoBanner.classList.remove('hidden');
+        if (key) {
+          demoBanner.classList.add('hidden');
+        } else {
+          demoBanner.classList.remove('hidden');
+        }
       }
     }
 
@@ -870,10 +906,13 @@
       if (show) {
         if (input) {
           input.type = 'password';
-          input.value = getSavedApiKey();
-          document.getElementById('eyeShowIcon')?.classList.remove('hidden');
-          document.getElementById('eyeHideIcon')?.classList.add('hidden');
+          input.value = getStoredApiKey();
         }
+        const eyeShow = document.getElementById('eyeShowIcon');
+        const eyeHide = document.getElementById('eyeHideIcon');
+        if (eyeShow) eyeShow.classList.remove('hidden');
+        if (eyeHide) eyeHide.classList.add('hidden');
+
         if (errBox && errText) {
           if (errorMsg) {
             errText.textContent = errorMsg;
@@ -890,18 +929,17 @@
 
     function toggleApiKeyVisibility() {
       const input = document.getElementById('apiKeyInput');
-      const showIcon = document.getElementById('eyeShowIcon');
-      const hideIcon = document.getElementById('eyeHideIcon');
+      const eyeShow = document.getElementById('eyeShowIcon');
+      const eyeHide = document.getElementById('eyeHideIcon');
       if (!input) return;
-
       if (input.type === 'password') {
         input.type = 'text';
-        showIcon?.classList.add('hidden');
-        hideIcon?.classList.remove('hidden');
+        if (eyeShow) eyeShow.classList.add('hidden');
+        if (eyeHide) eyeHide.classList.remove('hidden');
       } else {
         input.type = 'password';
-        showIcon?.classList.remove('hidden');
-        hideIcon?.classList.add('hidden');
+        if (eyeShow) eyeShow.classList.remove('hidden');
+        if (eyeHide) eyeHide.classList.add('hidden');
       }
     }
 
@@ -914,19 +952,20 @@
 
       const rawKey = input.value.trim().replace(/^["']|["']$/g, '').replace(/\s+/g, '');
       input.value = rawKey;
-      errBox?.classList.add('hidden');
+      if (errBox) errBox.classList.add('hidden');
 
       if (!rawKey || rawKey.length < 20) {
         if (errText && errBox) {
-          errText.textContent = 'API Key tidak valid atau terlalu pendek. Salin seluruh kode dari Google AI Studio.';
+          errText.textContent = 'Masukkan kode API Key Google AI Studio yang valid (minimal 20 karakter).';
           errBox.classList.remove('hidden');
         }
         return;
       }
 
+      const prevText = btn ? btn.textContent : 'Simpan API Key';
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Memverifikasi...';
+        btn.textContent = 'Memeriksa...';
       }
 
       try {
@@ -934,175 +973,78 @@
           cache: 'no-store'
         });
         if (!res.ok) {
-          let reason = 'API Key ditolak oleh server Google. Periksa kembali kunci Anda.';
+          let reason = 'API Key ditolak server Google. Periksa kembali kunci Anda.';
           try {
-            const j = await res.json();
-            if (j?.error?.message) reason = j.error.message;
+            const errJson = await res.json();
+            if (errJson?.error?.message) reason = errJson.error.message;
           } catch (_) {}
           throw new Error(reason);
         }
 
         localStorage.setItem(API_KEY_STORAGE_KEY, rawKey);
+        window.GEMINI_API_KEY = rawKey;
         updateApiKeyUiStatus();
         toggleApiKeyModal(false);
-        showToast('✅ Gemini API Key aktif & berhasil disimpan!');
+        showToast('✅ API Key Gemini aktif & tersimpan!');
       } catch (err) {
         if (errText && errBox) {
-          errText.textContent = err.message || 'Gagal memverifikasi API Key.';
+          errText.textContent = err.message || 'Gagal memvalidasi API Key.';
           errBox.classList.remove('hidden');
         }
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = 'Simpan API Key';
+          btn.textContent = prevText;
         }
       }
     }
 
     function deleteSavedApiKey() {
       localStorage.removeItem(API_KEY_STORAGE_KEY);
+      window.GEMINI_API_KEY = '';
       const input = document.getElementById('apiKeyInput');
       if (input) input.value = '';
       updateApiKeyUiStatus();
       toggleApiKeyModal(false);
-      showToast('🗑️ API Key dihapus dari perangkat.');
+      showToast('🗑️ API Key dihapus dari perangkat ini.');
     }
 
     // =========================================================================
-    // 3. PWA INSTALL & GENERATOR IKON PNG OTOMATIS
+    // 3. PROFIL KLINIS DINAMIS (TERMASUK HAMIL/MENYUSUI & RIWAYAT PENYAKIT)
     // =========================================================================
-    function updatePwaInstallButton() {
-      const btn = document.getElementById('btnInstallPwa');
-      if (!btn) return;
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      if (isStandalone) btn.classList.add('hidden');
-      else btn.classList.remove('hidden');
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPwaPrompt = e;
-      document.getElementById('nativeInstallBox')?.classList.remove('hidden');
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredPwaPrompt = null;
-      document.getElementById('btnInstallPwa')?.classList.add('hidden');
-      toggleInstallGuideModal(false);
-      showToast('🎉 SehatCek AI berhasil dipasang ke layar utama!');
-    });
-
-    function toggleInstallGuideModal(show) {
-      const modal = document.getElementById('installGuideModal');
-      if (!modal) return;
-      if (show) modal.classList.remove('hidden');
-      else modal.classList.add('hidden');
-    }
-
-    function triggerInstallApp() {
-      if (deferredPwaPrompt) executeNativeInstall();
-      else toggleInstallGuideModal(true);
-    }
-
-    async function executeNativeInstall() {
-      if (!deferredPwaPrompt) return;
-      deferredPwaPrompt.prompt();
-      const { outcome } = await deferredPwaPrompt.userChoice;
-      if (outcome === 'accepted') {
-        deferredPwaPrompt = null;
-        toggleInstallGuideModal(false);
+    function toggleProfileAccordion() {
+      const body = document.getElementById('profileAccordionBody');
+      const chevron = document.getElementById('profileChevron');
+      const btn = document.getElementById('btnToggleProfile');
+      if (!body) return;
+      const isHidden = body.classList.contains('hidden');
+      if (isHidden) {
+        body.classList.remove('hidden');
+        if (chevron) chevron.classList.add('rotate-180');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      } else {
+        body.classList.add('hidden');
+        if (chevron) chevron.classList.remove('rotate-180');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
       }
     }
 
-    function downloadGeneratedIcon(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const s = size / 64;
-
-      // Latar gradasi Teal
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#0D9488');
-      grad.addColorStop(1, '#059669');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, size, size);
-
-      // Perisai Klinis Putih
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 4 * s;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(32 * s, 7 * s);
-      ctx.lineTo(12 * s, 15.5 * s);
-      ctx.lineTo(12 * s, 31 * s);
-      ctx.quadraticCurveTo(12 * s, 49 * s, 32 * s, 59 * s);
-      ctx.quadraticCurveTo(52 * s, 49 * s, 52 * s, 31 * s);
-      ctx.lineTo(52 * s, 15.5 * s);
-      ctx.closePath();
-      ctx.stroke();
-
-      // Garis EKG Mint
-      ctx.strokeStyle = '#A7F3D0';
-      ctx.lineWidth = 3.8 * s;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(17 * s, 33 * s);
-      ctx.lineTo(24 * s, 33 * s);
-      ctx.lineTo(27.5 * s, 23 * s);
-      ctx.lineTo(32.5 * s, 42 * s);
-      ctx.lineTo(36.5 * s, 29 * s);
-      ctx.lineTo(39.5 * s, 33 * s);
-      ctx.lineTo(47 * s, 33 * s);
-      ctx.stroke();
-
-      const link = document.createElement('a');
-      link.download = `icon-${size}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast(`⬇️ icon-${size}.png berhasil diunduh!`);
-    }
-
-    // =========================================================================
-    // 4. MODAL SUPPORT QRIS
-    // =========================================================================
-    function toggleSupportModal(show) {
-      const modal = document.getElementById('supportModal');
-      if (!modal) return;
-      if (show) modal.classList.remove('hidden');
-      else modal.classList.add('hidden');
-    }
-
-    function setupQrisFallback() {
-      const img = document.getElementById('qrisImage');
-      const fallback = document.getElementById('qrisFallbackBox');
-      if (!img) return;
-      let triedJpg = false;
-      img.addEventListener('error', () => {
-        if (!triedJpg) {
-          triedJpg = true;
-          img.src = './qris.jpg';
-        } else {
-          img.classList.add('hidden');
-          fallback?.classList.remove('hidden');
-        }
-      });
-    }
-
-    // =========================================================================
-    // 5. PROFIL KLINIS (HAMIL & MENYUSUI MUNCUL KHUSUS SAAT PEREMPUAN DIPILIH)
-    // =========================================================================
     function getProfileLabelText() {
+      let base = `${profileState.age} • ${profileState.gender}`;
       if (profileState.gender === 'Perempuan' && profileState.femaleCondition !== 'Normal') {
-        return `${profileState.age} • Perempuan (${profileState.femaleCondition})`;
+        base = `${profileState.age} • Perempuan (${profileState.femaleCondition})`;
       }
-      return `${profileState.age} • ${profileState.gender}`;
+      if (profileState.diseases && profileState.diseases.length > 0) {
+        base += ` • Riwayat: ${profileState.diseases.join(', ')}`;
+      }
+      return base;
     }
 
     function updateProfileUi() {
       const summaryEl = document.getElementById('profileSummaryLine');
       const badgeEl = document.getElementById('profileBadgeTag');
       const femaleBox = document.getElementById('femaleConditionBox');
+      const diseaseCountEl = document.getElementById('diseaseSelectedCount');
 
       if (summaryEl) summaryEl.textContent = getProfileLabelText();
 
@@ -1112,11 +1054,26 @@
         } else {
           femaleBox.classList.add('hidden');
           profileState.femaleCondition = 'Normal';
+          document.querySelectorAll('.fcond-opt-btn').forEach((b) => {
+            const isNorm = b.getAttribute('data-fcond') === 'Normal';
+            b.className = isNorm
+              ? 'fcond-opt-btn py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-teal-600 bg-teal-50 text-teal-800 transition'
+              : 'fcond-opt-btn py-2 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 transition';
+          });
         }
       }
 
+      if (diseaseCountEl) {
+        diseaseCountEl.textContent = profileState.diseases.length > 0
+          ? `${profileState.diseases.length} dipilih`
+          : 'Tidak ada';
+      }
+
       if (badgeEl) {
-        if (profileState.gender === 'Perempuan' && profileState.femaleCondition !== 'Normal') {
+        if (profileState.diseases.length > 0) {
+          badgeEl.textContent = `${profileState.diseases.length} Riwayat`;
+          badgeEl.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold';
+        } else if (profileState.gender === 'Perempuan' && profileState.femaleCondition !== 'Normal') {
           badgeEl.textContent = profileState.femaleCondition;
           badgeEl.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold';
         } else {
@@ -1126,25 +1083,7 @@
       }
     }
 
-    function toggleProfileAccordion() {
-      const body = document.getElementById('profileAccordionBody');
-      const chevron = document.getElementById('profileChevron');
-      const btn = document.getElementById('btnToggleProfile');
-      if (!body) return;
-
-      const isHidden = body.classList.contains('hidden');
-      if (isHidden) {
-        body.classList.remove('hidden');
-        chevron?.classList.add('rotate-180');
-        btn?.setAttribute('aria-expanded', 'true');
-      } else {
-        body.classList.add('hidden');
-        chevron?.classList.remove('rotate-180');
-        btn?.setAttribute('aria-expanded', 'false');
-      }
-    }
-
-    function setupProfileListeners() {
+    function initProfileListeners() {
       document.querySelectorAll('.age-opt-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           profileState.age = btn.getAttribute('data-age');
@@ -1177,24 +1116,41 @@
           updateProfileUi();
         });
       });
+
+      document.querySelectorAll('.disease-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.getAttribute('data-disease');
+          const idx = profileState.diseases.indexOf(item);
+          if (idx > -1) {
+            profileState.diseases.splice(idx, 1);
+            btn.className = 'disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition';
+          } else {
+            profileState.diseases.push(item);
+            btn.className = 'disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-bold border-2 border-amber-500 bg-amber-50 text-amber-800 transition';
+          }
+          updateProfileUi();
+        });
+      });
     }
 
     // =========================================================================
-    // 6. BOTTOM SHEET (+ CEK KESEHATAN) & SWITCHER TAB
+    // 4. BOTTOM SHEET (+ CEK KESEHATAN) & NAVIGASI SUB-TAB
     // =========================================================================
-    function openCheckBottomSheet(tab = 'photo', manualCat = null) {
+    function openCheckBottomSheet(mode = 'photo', subCat = 'bp') {
       const sheet = document.getElementById('checkBottomSheet');
       const backdrop = document.getElementById('checkSheetBackdrop');
       const panel = document.getElementById('checkSheetPanel');
       if (!sheet) return;
 
-      switchCheckSheetTab(tab);
-      if (manualCat) switchManualCategory(manualCat);
+      switchCheckSheetTab(mode);
+      if (mode === 'manual' && subCat) {
+        switchManualCategory(subCat);
+      }
 
       sheet.classList.remove('hidden');
       requestAnimationFrame(() => {
-        backdrop?.classList.remove('opacity-0');
-        panel?.classList.remove('translate-y-full');
+        if (backdrop) backdrop.classList.remove('opacity-0');
+        if (panel) panel.classList.remove('translate-y-full');
       });
     }
 
@@ -1204,8 +1160,8 @@
       const panel = document.getElementById('checkSheetPanel');
       if (!sheet) return;
 
-      backdrop?.classList.add('opacity-0');
-      panel?.classList.add('translate-y-full');
+      if (backdrop) backdrop.classList.add('opacity-0');
+      if (panel) panel.classList.add('translate-y-full');
       setTimeout(() => {
         sheet.classList.add('hidden');
       }, 260);
@@ -1213,47 +1169,51 @@
 
     function switchCheckSheetTab(tab) {
       const tabs = {
-        photo: { btn: document.getElementById('sheetTabPhoto'), panel: document.getElementById('sheetPanelPhoto') },
-        manual: { btn: document.getElementById('sheetTabManual'), panel: document.getElementById('sheetPanelManual') },
-        demo: { btn: document.getElementById('sheetTabDemo'), panel: document.getElementById('sheetPanelDemo') }
+        photo: { btn: 'sheetTabPhoto', panel: 'sheetPanelPhoto' },
+        manual: { btn: 'sheetTabManual', panel: 'sheetPanelManual' },
+        demo: { btn: 'sheetTabDemo', panel: 'sheetPanelDemo' }
       };
 
-      Object.entries(tabs).forEach(([key, item]) => {
-        if (!item.btn || !item.panel) return;
-        if (key === tab) {
-          item.panel.classList.remove('hidden');
-          item.btn.className = 'py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-teal-800 shadow-2xs transition flex items-center justify-center gap-1';
-        } else {
-          item.panel.classList.add('hidden');
-          item.btn.className = 'py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1';
+      Object.keys(tabs).forEach((key) => {
+        const btnEl = document.getElementById(tabs[key].btn);
+        const panelEl = document.getElementById(tabs[key].panel);
+        if (btnEl) {
+          btnEl.className = key === tab
+            ? 'py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-teal-800 shadow-2xs transition flex items-center justify-center gap-1'
+            : 'py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1';
+        }
+        if (panelEl) {
+          if (key === tab) panelEl.classList.remove('hidden');
+          else panelEl.classList.add('hidden');
         }
       });
     }
 
     function switchManualCategory(cat) {
-      currentManualCategory = cat;
       const map = {
-        bp: { btn: document.getElementById('manualCatBp'), form: document.getElementById('manualFormBp') },
-        glucose: { btn: document.getElementById('manualCatGlucose'), form: document.getElementById('manualFormGlucose') },
-        lipid: { btn: document.getElementById('manualCatLipid'), form: document.getElementById('manualFormLipid') }
+        bp: { btn: 'manualCatBp', form: 'manualFormBp' },
+        glucose: { btn: 'manualCatGlucose', form: 'manualFormGlucose' },
+        lipid: { btn: 'manualCatLipid', form: 'manualFormLipid' }
       };
-
-      Object.entries(map).forEach(([key, item]) => {
-        if (!item.btn || !item.form) return;
-        if (key === cat) {
-          item.form.classList.remove('hidden');
-          item.btn.className = 'py-2 px-2 rounded-xl text-[11px] font-extrabold border-2 border-teal-600 bg-teal-50 text-teal-800 transition';
-        } else {
-          item.form.classList.add('hidden');
-          item.btn.className = 'py-2 px-2 rounded-xl text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 transition';
+      Object.keys(map).forEach((key) => {
+        const btnEl = document.getElementById(map[key].btn);
+        const formEl = document.getElementById(map[key].form);
+        if (btnEl) {
+          btnEl.className = key === cat
+            ? 'py-2 px-2 rounded-xl text-[11px] font-extrabold border-2 border-teal-600 bg-teal-50 text-teal-800 transition'
+            : 'py-2 px-2 rounded-xl text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 transition';
+        }
+        if (formEl) {
+          if (key === cat) formEl.classList.remove('hidden');
+          else formEl.classList.add('hidden');
         }
       });
     }
 
     // =========================================================================
-    // 7. UPLOAD FOTO & PEMANGGILAN GEMINI VISION API
+    // 5. UPLOAD FOTO & ANALISIS GEMINI VISION AI
     // =========================================================================
-    function compressMedicalPhoto(file, maxDim = 1280, quality = 0.84) {
+    function compressMedicalImage(file, maxDim = 1280, quality = 0.84) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -1272,7 +1232,8 @@
             const canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
             const dataUrl = canvas.toDataURL('image/jpeg', quality);
             resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
           };
@@ -1284,55 +1245,119 @@
       });
     }
 
-    function setupPhotoInputs() {
+    function initPhotoUploaders() {
       const camInput = document.getElementById('medicalCameraInput');
       const galInput = document.getElementById('medicalGalleryInput');
 
-      async function onFileSelected(e) {
+      async function onFilePicked(e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
-          const comp = await compressMedicalPhoto(file);
-          uploadedPhotoBase64 = comp.base64;
-          uploadedPhotoMime = comp.mimeType;
+          const compressed = await compressMedicalImage(file);
+          uploadedPhotoBase64 = compressed.base64;
+          uploadedPhotoMime = compressed.mimeType;
 
-          const prevImg = document.getElementById('medicalPhotoPreview');
-          if (prevImg) prevImg.src = comp.dataUrl;
-          document.getElementById('photoEmptyState')?.classList.add('hidden');
-          document.getElementById('photoPreviewState')?.classList.remove('hidden');
-
+          const previewImg = document.getElementById('medicalPhotoPreview');
+          const emptyBox = document.getElementById('photoEmptyState');
+          const prevBox = document.getElementById('photoPreviewState');
           const runBtn = document.getElementById('btnRunPhotoVision');
+
+          if (previewImg) previewImg.src = compressed.dataUrl;
+          if (emptyBox) emptyBox.classList.add('hidden');
+          if (prevBox) prevBox.classList.remove('hidden');
           if (runBtn) {
             runBtn.disabled = false;
             runBtn.className = 'w-full py-3.5 px-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2';
           }
+          showToast('📸 Foto siap dianalisis!');
         } catch (err) {
           showToast('❌ ' + (err.message || 'Gagal memuat foto.'));
         }
       }
 
-      camInput?.addEventListener('change', onFileSelected);
-      galInput?.addEventListener('change', onFileSelected);
+      if (camInput) camInput.addEventListener('change', onFilePicked);
+      if (galInput) galInput.addEventListener('change', onFilePicked);
     }
 
-    async function callGeminiFlashWithFallback(apiKey, systemInstruction, userPrompt, includeImage = false) {
-      const models = ['gemini-2.5-flash', 'gemini-3-flash-preview'];
+    function extractJsonSafe(raw) {
+      let cleaned = (raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+      const start = cleaned.indexOf('{');
+      const end = cleaned.lastIndexOf('}');
+      if (start !== -1 && end > start) cleaned = cleaned.slice(start, end + 1);
+      return JSON.parse(cleaned);
+    }
+
+    async function analyzeMedicalPhotoWithGemini() {
+      const apiKey = getStoredApiKey();
+      if (!apiKey) {
+        closeCheckBottomSheet();
+        toggleApiKeyModal(true, 'Masukkan Google Gemini API Key terlebih dahulu untuk menganalisis foto medis.');
+        return;
+      }
+      if (!uploadedPhotoBase64) {
+        showToast('⚠️ Ambil atau pilih foto hasil tes terlebih dahulu.');
+        return;
+      }
+
+      const loadBox = document.getElementById('photoLoadingBox');
+      const runBtn = document.getElementById('btnRunPhotoVision');
+      if (loadBox) loadBox.classList.remove('hidden');
+      if (runBtn) runBtn.disabled = true;
+
+      const userNote = (document.getElementById('photoNoteInput')?.value || '').trim();
+      const profileDesc = getProfileLabelText();
+
+      const systemPrompt = `Kamu adalah Asisten Edukasi Kesehatan Klinis yang ramah, empatik, dan akurat. Tugasmu membaca foto layar alat medis (tensimeter, glukometer, oksimeter) atau lembar hasil cek lab, mengekstrak angkanya, dan menjelaskannya dalam bahasa awam yang mudah dipahami berdasarkan profil klinis pengguna.
+Selalu balas HANYA dalam format JSON valid dengan struktur persis berikut:
+{
+  "title": "Judul singkat pemeriksaan (misal: Tekanan Darah & Nadi / Gula Darah / Hasil Lab)",
+  "statusLevel": "OPTIMAL" | "PERBATASAN" | "TINGGI",
+  "statusLabel": "Label status singkat (misal: Optimal, Normal, Perbatasan, Tinggi)",
+  "metrics": {
+    "sys": number_atau_null,
+    "dia": number_atau_null,
+    "pulse": number_atau_null,
+    "glucose": number_atau_null,
+    "glucoseTiming": "puasa" | "2jpp" | "sewaktu" | null,
+    "cholesterol": number_atau_null,
+    "uricAcid": number_atau_null
+  },
+  "gauges": [
+    {
+      "label": "Nama parameter (misal: Sistolik / SYS)",
+      "valueText": "113 mmHg",
+      "percent": 0-100,
+      "zone": "OPTIMAL" | "PERBATASAN" | "TINGGI",
+      "refRange": "Normal: < 120 mmHg"
+    }
+  ],
+  "explanation": "Deskripsi singkat 2-3 kalimat yang menenangkan dan mudah dipahami orang awam sesuai profil klinis dan riwayat penyakit pengguna.",
+  "advice": ["Saran praktis 1", "Saran praktis 2", "Saran praktis 3"]
+}`;
+
+      const userPrompt = `Analisis foto hasil tes kesehatan ini untuk profil klinis: ${profileDesc}.
+${userNote ? `Catatan tambahan dari pengguna: "${userNote}".` : ''}
+Perhatikan usia, jenis kelamin, kondisi khusus (seperti Hamil/Menyusui bila ada), serta riwayat penyakit penyerta yang tercantum pada profil klinis saat memberikan interpretasi dan saran.`;
+
+      const models = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash'];
+      let resultJson = null;
       let lastErr = null;
 
       for (const model of models) {
         try {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const parts = [{ text: userPrompt }];
-          if (includeImage && uploadedPhotoBase64) {
-            parts.push({ inlineData: { mimeType: uploadedPhotoMime, data: uploadedPhotoBase64 } });
-          }
-
-          const res = await fetch(endpoint, {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemInstruction }] },
-              contents: [{ role: 'user', parts }],
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{
+                role: 'user',
+                parts: [
+                  { text: userPrompt },
+                  { inlineData: { mimeType: uploadedPhotoMime, data: uploadedPhotoBase64 } }
+                ]
+              }],
               generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
             })
           });
@@ -1340,125 +1365,107 @@
           if (!res.ok) {
             let msg = `HTTP ${res.status}`;
             try {
-              const errJson = await res.json();
-              if (errJson?.error?.message) msg = errJson.error.message;
+              const errData = await res.json();
+              if (errData?.error?.message) msg = errData.error.message;
             } catch (_) {}
+            if (msg.toLowerCase().includes('api key')) {
+              localStorage.removeItem(API_KEY_STORAGE_KEY);
+              updateApiKeyUiStatus();
+              if (loadBox) loadBox.classList.add('hidden');
+              if (runBtn) runBtn.disabled = false;
+              closeCheckBottomSheet();
+              toggleApiKeyModal(true, 'API Key tidak valid atau kedaluwarsa. Masukkan API Key yang aktif.');
+              return;
+            }
             throw new Error(msg);
           }
 
-          const json = await res.json();
-          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-          return JSON.parse(cleaned);
+          const payload = await res.json();
+          const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!rawText) throw new Error('AI tidak mengembalikan hasil.');
+          resultJson = extractJsonSafe(rawText);
+          break;
         } catch (err) {
           lastErr = err;
         }
       }
-      throw lastErr || new Error('Gagal terhubung ke layanan Gemini AI.');
-    }
 
-    async function analyzeMedicalPhotoWithGemini() {
-      const apiKey = getSavedApiKey();
-      if (!apiKey) {
-        closeCheckBottomSheet();
-        toggleApiKeyModal(true, 'Masukkan Google Gemini API Key terlebih dahulu untuk menggunakan Scan Foto AI.');
-        return;
-      }
-      if (!uploadedPhotoBase64) {
-        showToast('⚠️ Pilih atau ambil foto terlebih dahulu.');
+      if (loadBox) loadBox.classList.add('hidden');
+      if (runBtn) runBtn.disabled = false;
+
+      if (!resultJson) {
+        showToast('❌ Gagal membaca foto: ' + (lastErr?.message || 'Coba foto ulang lebih jelas.'));
         return;
       }
 
-      const loadBox = document.getElementById('photoLoadingBox');
-      const runBtn = document.getElementById('btnRunPhotoVision');
-      loadBox?.classList.remove('hidden');
-      if (runBtn) runBtn.disabled = true;
+      const record = {
+        id: Date.now(),
+        timestamp: formatTimestampNow(),
+        source: 'Scan Foto AI',
+        profile: profileDesc,
+        title: resultJson.title || 'Hasil Scan Foto Medis',
+        statusLevel: (resultJson.statusLevel || 'OPTIMAL').toUpperCase(),
+        statusLabel: resultJson.statusLabel || 'Teranalisis',
+        metrics: resultJson.metrics || {},
+        gauges: Array.isArray(resultJson.gauges) ? resultJson.gauges : [],
+        explanation: resultJson.explanation || 'Hasil pemeriksaan berhasil dibaca.',
+        advice: Array.isArray(resultJson.advice) ? resultJson.advice : ['Tetap jaga pola makan seimbang dan istirahat cukup.']
+      };
 
-      const userNote = (document.getElementById('photoNoteInput')?.value || '').trim();
-      const sysInstruction = `Kamu adalah Asisten Edukasi Medis 'SehatCek AI'. Baca angka-angka dari foto alat medis (tensimeter, glukometer, oksimeter) atau lembar hasil cek lab.
-Balas HANYA JSON valid dengan skema berikut:
-{
-  "title": "Judul hasil pemeriksaan (misal: Tensimeter Digital 113/73 mmHg)",
-  "status": "OPTIMAL" | "PERBATASAN" | "TINGGI",
-  "category": "bp" | "glucose" | "lipid" | "other",
-  "vitals": { "sys": null atau angka, "dia": null atau angka, "pulse": null atau angka, "glucose": null atau angka, "chol": null atau angka },
-  "gauges": [
-    { "label": "Nama Parameter", "valueText": "113 mmHg", "percent": 0-100, "zone": "OPTIMAL" | "PERBATASAN" | "TINGGI", "rangeHint": "Normal: <120 mmHg" }
-  ],
-  "explanation": "Penjelasan bahasa awam yang menenangkan dan jelas (2-3 kalimat).",
-  "advice": ["Saran praktis 1", "Saran praktis 2"]
-}`;
-
-      const prompt = `Analisis foto hasil kesehatan ini untuk profil pasien: ${getProfileLabelText()}.${userNote ? ` Catatan pengguna: "${userNote}".` : ''}`;
-
-      try {
-        const parsed = await callGeminiFlashWithFallback(apiKey, sysInstruction, prompt, true);
-        const record = {
-          id: Date.now(),
-          timestamp: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
-          profileLabel: getProfileLabelText(),
-          title: parsed.title || 'Hasil Scan Foto Medis',
-          status: (parsed.status || 'OPTIMAL').toUpperCase(),
-          category: parsed.category || 'other',
-          vitals: parsed.vitals || {},
-          gauges: Array.isArray(parsed.gauges) ? parsed.gauges : [],
-          explanation: parsed.explanation || 'Hasil pemeriksaan berhasil dibaca.',
-          advice: Array.isArray(parsed.advice) ? parsed.advice : ['Tetap jaga pola hidup sehat dan konsultasikan ke dokter bila ada keluhan.']
-        };
-
-        closeCheckBottomSheet();
-        saveAndShowReport(record);
-      } catch (err) {
-        showToast('❌ ' + (err.message || 'Gagal menganalisis foto.'));
-      } finally {
-        loadBox?.classList.add('hidden');
-        if (runBtn) runBtn.disabled = false;
-      }
+      closeCheckBottomSheet();
+      saveRecordAndRender(record);
     }
 
     // =========================================================================
-    // 8. KALKULASI INPUT ANGKA MANUAL & MODE DEMO
+    // 6. KALKULASI KLINIS INPUT MANUAL (TANPA NILAI PRE-FILLED)
     // =========================================================================
     function clampPct(val, min, max) {
       return Math.max(4, Math.min(96, Math.round(((val - min) / (max - min)) * 100)));
     }
 
     function analyzeManualMetrics() {
-      const profileLabel = getProfileLabelText();
-      const isPregnant = profileState.gender === 'Perempuan' && profileState.femaleCondition === 'Hamil';
+      const bpHidden = document.getElementById('manualFormBp')?.classList.contains('hidden');
+      const glucHidden = document.getElementById('manualFormGlucose')?.classList.contains('hidden');
 
-      if (currentManualCategory === 'bp') {
+      const isPregnant = profileState.gender === 'Perempuan' && profileState.femaleCondition === 'Hamil';
+      const hasHypertension = profileState.diseases.includes('Hipertensi');
+      const hasDiabetes = profileState.diseases.includes('Diabetes');
+      const profileDesc = getProfileLabelText();
+
+      if (!bpHidden) {
         const sys = Number(document.getElementById('inputSys')?.value);
         const dia = Number(document.getElementById('inputDia')?.value);
-        const pulseVal = document.getElementById('inputPulse')?.value;
-        const pulse = pulseVal !== '' ? Number(pulseVal) : null;
+        const pulseRaw = document.getElementById('inputPulse')?.value;
+        const pulse = pulseRaw ? Number(pulseRaw) : null;
 
-        if (!sys || !dia || sys < 50 || dia < 30) {
-          showToast('⚠️ Masukkan angka Sistolik dan Diastolik yang valid.');
+        if (!sys || !dia || sys < 40 || dia < 30) {
+          showToast('⚠️ Isi angka Sistolik (SYS) dan Diastolik (DIA) yang valid.');
           return;
         }
 
-        let status = 'OPTIMAL';
-        let explanation = `Tekanan darah ${sys}/${dia} mmHg berada pada rentang normal dan sehat untuk profil ${profileLabel}.`;
-        let advice = [
-          'Pertahankan pola makan seimbang rendah garam berlebih serta rutin beraktivitas fisik ringan.',
-          'Lakukan pengukuran di jam yang sama setiap hari setelah beristirahat 5 menit.'
+        let level = 'OPTIMAL';
+        let label = 'Optimal';
+        let desc = `Tekanan darah Anda berada di angka ${sys}/${dia} mmHg yang tergolong optimal dan sehat.`;
+        const advice = [
+          'Pertahankan pola makan rendah garam (< 5 gram atau 1 sendok teh per hari).',
+          'Lakukan aktivitas fisik ringan hingga sedang minimal 30 menit sehari.'
         ];
 
         if (sys >= 140 || dia >= 90) {
-          status = 'TINGGI';
-          explanation = `Tekanan darah ${sys}/${dia} mmHg tergolong tinggi (hipertensi).${isPregnant ? ' Pada kondisi hamil, tekanan darah ≥140/90 mmHg perlu segera dievaluasi oleh dokter kandungan/bidan.' : ' Sebaiknya lakukan pengukuran ulang setelah istirahat dan konsultasikan ke dokter.'}`;
-          advice = [
-            'Istirahat duduk tenang selama 10–15 menit lalu ukur ulang untuk memastikan konsistensi angka.',
-            isPregnant ? 'Segera periksakan diri ke fasilitas kesehatan terdekat untuk pemantauan kehamilan.' : 'Kurangi asupan natrium/garam, kafein, dan jadwalkan pemeriksaan ke dokter.'
-          ];
+          level = 'TINGGI';
+          label = 'Hipertensi / Tinggi';
+          desc = `Angka ${sys}/${dia} mmHg berada di atas batas normal (≥140/90 mmHg).${isPregnant ? ' Pada ibu hamil, tekanan darah ≥140/90 mmHg perlu segera dievaluasi dokter kandungan untuk mencegah preeklamsia.' : ''}`;
+          advice.unshift('Istirahat tenang selama 10–15 menit lalu ukur ulang; segera konsultasikan ke dokter jika tetap tinggi.');
         } else if (sys >= 120 || dia >= 80) {
-          status = 'PERBATASAN';
-          explanation = `Tekanan darah ${sys}/${dia} mmHg berada pada zona pra-hipertensi / perbatasan atas normal.`;
-          advice = [
-            'Batasi makanan tinggi garam, gorengan, dan kelola stres serta kualitas tidur.',
-            'Pantau tekanan darah secara berkala 2–3 kali seminggu.'
-          ];
+          level = 'PERBATASAN';
+          label = 'Perbatasan (Elevated)';
+          desc = `Tekanan darah ${sys}/${dia} mmHg berada pada zona perbatasan (pra-hipertensi).${hasHypertension ? ' Mengingat riwayat hipertensi Anda, pantau rutin pagi dan sore hari.' : ''}`;
+          advice.unshift('Kurangi makanan tinggi natrium, gorengan, dan kelola stres serta kualitas tidur.');
+        } else if (sys < 90 || dia < 60) {
+          level = 'PERBATASAN';
+          label = 'Cenderung Rendah';
+          desc = `Tekanan darah ${sys}/${dia} mmHg tergolong rendah (hipotensi ringan). Pastikan tubuh terhidrasi dengan baik.`;
+          advice.unshift('Minum air putih yang cukup dan hindari berdiri mendadak dari posisi duduk/berbaring.');
         }
 
         const gauges = [
@@ -1466,240 +1473,382 @@ Balas HANYA JSON valid dengan skema berikut:
             label: 'Sistolik (SYS)',
             valueText: `${sys} mmHg`,
             percent: clampPct(sys, 80, 170),
-            zone: sys >= 140 ? 'TINGGI' : sys >= 120 ? 'PERBATASAN' : 'OPTIMAL',
-            rangeHint: 'Optimal: < 120 mmHg'
+            zone: sys >= 140 ? 'TINGGI' : (sys >= 120 || sys < 90 ? 'PERBATASAN' : 'OPTIMAL'),
+            refRange: 'Optimal: 90 – 119 mmHg'
           },
           {
             label: 'Diastolik (DIA)',
             valueText: `${dia} mmHg`,
             percent: clampPct(dia, 50, 110),
-            zone: dia >= 90 ? 'TINGGI' : dia >= 80 ? 'PERBATASAN' : 'OPTIMAL',
-            rangeHint: 'Optimal: < 80 mmHg'
+            zone: dia >= 90 ? 'TINGGI' : (dia >= 80 || dia < 60 ? 'PERBATASAN' : 'OPTIMAL'),
+            refRange: 'Optimal: 60 – 79 mmHg'
           }
         ];
 
         if (pulse) {
+          const pZone = (pulse < 60 || pulse > 100) ? 'PERBATASAN' : 'OPTIMAL';
           gauges.push({
             label: 'Denyut Nadi (Pulse)',
             valueText: `${pulse} bpm`,
             percent: clampPct(pulse, 45, 130),
-            zone: pulse > 100 || pulse < 55 ? 'PERBATASAN' : 'OPTIMAL',
-            rangeHint: 'Normal istirahat: 60–100 bpm'
+            zone: pZone,
+            refRange: 'Normal istirahat: 60 – 100 bpm'
           });
         }
 
         closeCheckBottomSheet();
-        saveAndShowReport({
+        saveRecordAndRender({
           id: Date.now(),
-          timestamp: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
-          profileLabel,
+          timestamp: formatTimestampNow(),
+          source: 'Input Manual',
+          profile: profileDesc,
           title: `Tekanan Darah ${sys}/${dia} mmHg`,
-          status,
-          category: 'bp',
-          vitals: { sys, dia, pulse },
+          statusLevel: level,
+          statusLabel: label,
+          metrics: { sys, dia, pulse },
           gauges,
-          explanation,
+          explanation: desc,
           advice
         });
-      } else if (currentManualCategory === 'glucose') {
+        return;
+      }
+
+      if (!glucHidden) {
         const timing = document.getElementById('inputGlucoseTiming')?.value || 'puasa';
         const val = Number(document.getElementById('inputGlucoseVal')?.value);
         if (!val || val < 20) {
-          showToast('⚠️ Masukkan angka kadar gula darah (mg/dL) yang valid.');
+          showToast('⚠️ Masukkan nilai kadar gula darah (mg/dL) yang valid.');
           return;
         }
 
-        const timingLabel = timing === 'puasa' ? 'Puasa' : timing === '2jpp' ? '2 Jam PP' : 'Sewaktu';
-        let status = 'OPTIMAL';
-        let rangeHint = timing === 'puasa' ? 'Normal Puasa: 70–99 mg/dL' : timing === '2jpp' ? 'Normal 2JPP: < 140 mg/dL' : 'Normal Sewaktu: < 140 mg/dL';
-        let explanation = `Kadar gula darah ${timingLabel.toLowerCase()} sebesar ${val} mg/dL berada dalam batas normal.`;
-        let advice = [
-          'Pertahankan pola makan tinggi serat (sayur, biji-bijian utuh) dan batasi minuman manis.',
-          'Tetap aktif bergerak minimal 30 menit per hari untuk menjaga sensitivitas insulin.'
-        ];
+        let level = 'OPTIMAL';
+        let label = 'Normal';
+        let timingName = 'Puasa';
+        let refText = 'Normal Puasa: 70 – 99 mg/dL';
+        let minG = 50, maxG = 200;
 
-        const highCut = timing === 'puasa' ? 126 : 200;
-        const borderCut = timing === 'puasa' ? 100 : 140;
-
-        if (val >= highCut) {
-          status = 'TINGGI';
-          explanation = `Kadar gula darah ${timingLabel.toLowerCase()} (${val} mg/dL) berada di atas batas normal. Disarankan berkonsultasi dengan dokter untuk pemeriksaan lanjutan seperti HbA1c.`;
-          advice = [
-            'Kurangi konsumsi gula sederhana, nasi putih berlebih, dan camilan tinggi karbohidrat olahan.',
-            'Jadwalkan konsultasi dengan dokter untuk evaluasi kadar glukosa darah secara menyeluruh.'
-          ];
-        } else if (val >= borderCut) {
-          status = 'PERBATASAN';
-          explanation = `Kadar gula darah ${timingLabel.toLowerCase()} (${val} mg/dL) masuk kategori perbatasan (prediabetes). Perubahan gaya hidup dapat membantu menurunkannya kembali ke zona normal.`;
-          advice = [
-            'Ganti minuman manis dengan air putih dan perbanyak asupan serat sebelum makan utama.',
-            'Lakukan pengecekan ulang gula darah puasa dalam 2–4 minggu ke depan.'
-          ];
+        if (timing === 'puasa') {
+          timingName = 'Puasa';
+          refText = isPregnant ? 'Target Ibu Hamil Puasa: < 95 mg/dL' : 'Normal Puasa: 70 – 99 mg/dL';
+          if (val >= 126) { level = 'TINGGI'; label = 'Tinggi (Diabetes)'; }
+          else if (val >= (isPregnant ? 95 : 100)) { level = 'PERBATASAN'; label = 'Perbatasan (Prediabetes)'; }
+          else if (val < 70) { level = 'PERBATASAN'; label = 'Hipoglikemia (Rendah)'; }
+        } else if (timing === '2jpp') {
+          timingName = '2 Jam PP';
+          refText = isPregnant ? 'Target Ibu Hamil 2JPP: < 120 mg/dL' : 'Normal 2 Jam PP: < 140 mg/dL';
+          minG = 60; maxG = 260;
+          if (val >= 200) { level = 'TINGGI'; label = 'Tinggi'; }
+          else if (val >= (isPregnant ? 120 : 140)) { level = 'PERBATASAN'; label = 'Perbatasan'; }
+        } else {
+          timingName = 'Sewaktu';
+          refText = 'Normal Sewaktu: < 200 mg/dL';
+          minG = 60; maxG = 280;
+          if (val >= 200) { level = 'TINGGI'; label = 'Tinggi'; }
+          else if (val >= 140) { level = 'PERBATASAN'; label = 'Waspada'; }
         }
 
+        const desc = level === 'OPTIMAL'
+          ? `Kadar gula darah ${timingName.toLowerCase()} Anda sebesar ${val} mg/dL berada dalam rentang normal yang sehat.`
+          : `Kadar gula darah ${timingName.toLowerCase()} sebesar ${val} mg/dL berada di luar rentang optimal.${hasDiabetes ? ' Karena terdapat riwayat diabetes pada profil, evaluasi pola karbohidrat dan jadwal obat Anda.' : ''}`;
+
+        const advice = level === 'OPTIMAL'
+          ? ['Pertahankan asupan karbohidrat kompleks berserat tinggi (sayur, biji-bijian).', 'Batasi minuman manis kemasan untuk menjaga kestabilan glukosa.']
+          : ['Kurangi gula sederhana, nasi putih berlebih, dan minuman berpemanis.', 'Lakukan jalan kaki ringan 15–20 menit setelah makan dan konsultasikan hasil ke dokter.'];
+
         closeCheckBottomSheet();
-        saveAndShowReport({
+        saveRecordAndRender({
           id: Date.now(),
-          timestamp: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
-          profileLabel,
-          title: `Gula Darah ${timingLabel}: ${val} mg/dL`,
-          status,
-          category: 'glucose',
-          vitals: { glucose: val, glucoseTiming: timingLabel },
-          gauges: [
-            {
-              label: `Glukosa (${timingLabel})`,
-              valueText: `${val} mg/dL`,
-              percent: clampPct(val, 55, highCut + 40),
-              zone: status,
-              rangeHint
-            }
-          ],
-          explanation,
+          timestamp: formatTimestampNow(),
+          source: 'Input Manual',
+          profile: profileDesc,
+          title: `Gula Darah ${timingName}: ${val} mg/dL`,
+          statusLevel: level,
+          statusLabel: label,
+          metrics: { glucose: val, glucoseTiming: timingName },
+          gauges: [{
+            label: `Glukosa (${timingName})`,
+            valueText: `${val} mg/dL`,
+            percent: clampPct(val, minG, maxG),
+            zone: level,
+            refRange: refText
+          }],
+          explanation: desc,
           advice
         });
-      } else {
-        const cholRaw = document.getElementById('inputCholVal')?.value;
-        const uricRaw = document.getElementById('inputUricVal')?.value;
-        const chol = cholRaw !== '' ? Number(cholRaw) : null;
-        const uric = uricRaw !== '' ? Number(uricRaw) : null;
+        return;
+      }
 
-        if (!chol && !uric) {
-          showToast('⚠️ Isi minimal salah satu angka Kolesterol Total atau Asam Urat.');
-          return;
-        }
+      // Form 3: Kolesterol & Asam Urat
+      const cholRaw = document.getElementById('inputCholVal')?.value;
+      const uricRaw = document.getElementById('inputUricVal')?.value;
+      const chol = cholRaw ? Number(cholRaw) : null;
+      const uric = uricRaw ? Number(uricRaw) : null;
 
-        const gauges = [];
-        let overallStatus = 'OPTIMAL';
-        const notes = [];
-        const uricLimit = profileState.gender === 'Perempuan' ? 6.0 : 7.0;
+      if (!chol && !uric) {
+        showToast('⚠️ Isi minimal Kolesterol Total atau Asam Urat.');
+        return;
+      }
 
-        if (chol) {
-          const cZone = chol >= 240 ? 'TINGGI' : chol >= 200 ? 'PERBATASAN' : 'OPTIMAL';
-          if (cZone === 'TINGGI') overallStatus = 'TINGGI';
-          else if (cZone === 'PERBATASAN' && overallStatus === 'OPTIMAL') overallStatus = 'PERBATASAN';
+      const gauges = [];
+      let overallLevel = 'OPTIMAL';
+      let overallLabel = 'Ideal';
+      const notes = [];
 
-          gauges.push({
-            label: 'Kolesterol Total',
-            valueText: `${chol} mg/dL`,
-            percent: clampPct(chol, 120, 280),
-            zone: cZone,
-            rangeHint: 'Ideal: < 200 mg/dL'
-          });
-          notes.push(`kolesterol total ${chol} mg/dL (${cZone.toLowerCase()})`);
-        }
+      if (chol) {
+        let cZone = 'OPTIMAL';
+        if (chol >= 240) { cZone = 'TINGGI'; overallLevel = 'TINGGI'; overallLabel = 'Tinggi'; notes.push(`Kolesterol total ${chol} mg/dL tergolong tinggi (≥240 mg/dL).`); }
+        else if (chol >= 200) { cZone = 'PERBATASAN'; if (overallLevel === 'OPTIMAL') { overallLevel = 'PERBATASAN'; overallLabel = 'Perbatasan'; } notes.push(`Kolesterol total ${chol} mg/dL berada di batas atas (200–239 mg/dL).`); }
+        else { notes.push(`Kolesterol total ${chol} mg/dL berada dalam kategori ideal (<200 mg/dL).`); }
 
-        if (uric) {
-          const uZone = uric > uricLimit ? 'TINGGI' : uric >= uricLimit - 0.5 ? 'PERBATASAN' : 'OPTIMAL';
-          if (uZone === 'TINGGI') overallStatus = 'TINGGI';
-          else if (uZone === 'PERBATASAN' && overallStatus === 'OPTIMAL') overallStatus = 'PERBATASAN';
-
-          gauges.push({
-            label: 'Asam Urat',
-            valueText: `${uric} mg/dL`,
-            percent: clampPct(uric, 2.5, 10.5),
-            zone: uZone,
-            rangeHint: `Normal (${profileState.gender}): ≤ ${uricLimit.toFixed(1)} mg/dL`
-          });
-          notes.push(`asam urat ${uric} mg/dL (${uZone.toLowerCase()})`);
-        }
-
-        closeCheckBottomSheet();
-        saveAndShowReport({
-          id: Date.now(),
-          timestamp: new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
-          profileLabel,
-          title: chol && uric ? `Kolesterol ${chol} & Asam Urat ${uric}` : chol ? `Kolesterol Total: ${chol} mg/dL` : `Asam Urat: ${uric} mg/dL`,
-          status: overallStatus,
-          category: 'lipid',
-          vitals: { chol, uric },
-          gauges,
-          explanation: `Hasil pengecekan laboratorium menunjukkan ${notes.join(' serta ')} untuk profil ${profileLabel}.`,
-          advice: overallStatus === 'OPTIMAL'
-            ? ['Pertahankan asupan air putih yang cukup, sayur hijau, dan batasi makanan tinggi lemak jenuh serta jeroan.']
-            : ['Kurangi gorengan, santan kental, jeroan, dan minuman tinggi fruktosa, serta perbanyak minum air putih.', 'Konsultasikan hasil ini ke dokter bila disertai nyeri sendi atau riwayat kolesterol tinggi.']
+        gauges.push({
+          label: 'Kolesterol Total',
+          valueText: `${chol} mg/dL`,
+          percent: clampPct(chol, 120, 300),
+          zone: cZone,
+          refRange: 'Ideal: < 200 mg/dL'
         });
       }
+
+      if (uric) {
+        const maxUric = profileState.gender === 'Perempuan' ? 6.0 : 7.0;
+        let uZone = 'OPTIMAL';
+        if (uric > maxUric) {
+          uZone = uric >= maxUric + 1.5 ? 'TINGGI' : 'PERBATASAN';
+          if (uZone === 'TINGGI') { overallLevel = 'TINGGI'; overallLabel = 'Tinggi'; }
+          else if (overallLevel === 'OPTIMAL') { overallLevel = 'PERBATASAN'; overallLabel = 'Perbatasan'; }
+          notes.push(`Asam urat ${uric} mg/dL melebihi batas normal ${profileState.gender.toLowerCase()} (≤${maxUric} mg/dL).`);
+        } else {
+          notes.push(`Asam urat ${uric} mg/dL tergolong normal (≤${maxUric} mg/dL).`);
+        }
+
+        gauges.push({
+          label: 'Asam Urat',
+          valueText: `${uric} mg/dL`,
+          percent: clampPct(uric, 2.5, 10.5),
+          zone: uZone,
+          refRange: `Normal ${profileState.gender}: ≤ ${maxUric} mg/dL`
+        });
+      }
+
+      closeCheckBottomSheet();
+      saveRecordAndRender({
+        id: Date.now(),
+        timestamp: formatTimestampNow(),
+        source: 'Input Manual',
+        profile: profileDesc,
+        title: chol && uric ? `Kolesterol ${chol} & Asam Urat ${uric}` : (chol ? `Kolesterol Total: ${chol} mg/dL` : `Asam Urat: ${uric} mg/dL`),
+        statusLevel: overallLevel,
+        statusLabel: overallLabel,
+        metrics: { cholesterol: chol, uricAcid: uric },
+        gauges,
+        explanation: notes.join(' '),
+        advice: overallLevel === 'OPTIMAL'
+          ? ['Pertahankan konsumsi lemak sehat (ikan, alpukat, kacang-kacangan) dan cukup minum air putih.']
+          : ['Batasi gorengan, jeroan, daging merah berlemak, emping/melinjo, serta minuman manis.', 'Perbanyak air putih 2 liter/hari dan diskusikan hasil lab ini dengan dokter.']
+      });
     }
 
-    function runDemoScenario(key) {
-      const profileLabel = getProfileLabelText();
+    // =========================================================================
+    // 7. MODE DEMO SIMULASI INSTAN
+    // =========================================================================
+    function runDemoScenario(type) {
+      const profileDesc = getProfileLabelText();
       const scenarios = {
         bp_normal: {
           title: 'Tensimeter Digital: 113 / 73 mmHg',
-          status: 'OPTIMAL',
-          category: 'bp',
-          vitals: { sys: 113, dia: 73, pulse: 76 },
+          statusLevel: 'OPTIMAL',
+          statusLabel: 'Optimal',
+          metrics: { sys: 113, dia: 73, pulse: 76 },
           gauges: [
-            { label: 'Sistolik (SYS)', valueText: '113 mmHg', percent: 36, zone: 'OPTIMAL', rangeHint: 'Optimal: < 120 mmHg' },
-            { label: 'Diastolik (DIA)', valueText: '73 mmHg', percent: 38, zone: 'OPTIMAL', rangeHint: 'Optimal: < 80 mmHg' },
-            { label: 'Denyut Nadi', valueText: '76 bpm', percent: 42, zone: 'OPTIMAL', rangeHint: 'Normal: 60–100 bpm' }
+            { label: 'Sistolik (SYS)', valueText: '113 mmHg', percent: 37, zone: 'OPTIMAL', refRange: 'Optimal: 90 – 119 mmHg' },
+            { label: 'Diastolik (DIA)', valueText: '73 mmHg', percent: 38, zone: 'OPTIMAL', refRange: 'Optimal: 60 – 79 mmHg' },
+            { label: 'Denyut Nadi', valueText: '76 bpm', percent: 36, zone: 'OPTIMAL', refRange: 'Normal: 60 – 100 bpm' }
           ],
-          explanation: 'Tekanan darah 113/73 mmHg dan denyut nadi 76 kali/menit berada pada kategori optimal dan sehat untuk orang dewasa.',
-          advice: [
-            'Pertahankan pola tidur teratur, hidrasi yang cukup, dan aktivitas fisik rutin 30 menit per hari.',
-            'Lakukan pengecekan ulang secara berkala di pagi hari sebelum beraktivitas berat.'
-          ]
+          explanation: 'Tekanan darah 113/73 mmHg dengan denyut nadi 76 kali/menit menunjukkan fungsi jantung dan sirkulasi darah yang sangat baik serta optimal.',
+          advice: ['Pertahankan pola hidup aktif dan asupan garam seimbang.', 'Catat pemeriksaan berkala setiap pekan untuk memantau konsistensi.']
         },
         glucose_border: {
           title: 'Gula Darah Puasa: 114 mg/dL',
-          status: 'PERBATASAN',
-          category: 'glucose',
-          vitals: { glucose: 114, glucoseTiming: 'Puasa' },
+          statusLevel: 'PERBATASAN',
+          statusLabel: 'Perbatasan',
+          metrics: { glucose: 114, glucoseTiming: 'Puasa' },
           gauges: [
-            { label: 'Glukosa Puasa (GDP)', valueText: '114 mg/dL', percent: 62, zone: 'PERBATASAN', rangeHint: 'Normal Puasa: 70–99 mg/dL' }
+            { label: 'Glukosa Puasa', valueText: '114 mg/dL', percent: 55, zone: 'PERBATASAN', refRange: 'Normal Puasa: 70 – 99 mg/dL' }
           ],
-          explanation: 'Angka gula darah puasa 114 mg/dL berada pada zona perbatasan (prediabetes). Kondisi ini dapat membaik dengan penyesuaian pola makan dan olahraga.',
-          advice: [
-            'Kurangi minuman manis kemasan dan ganti sebagian karbohidrat sederhana dengan sumber serat.',
-            'Ulangi pengecekan gula darah puasa setelah memperbaiki pola makan selama 2–4 minggu.'
-          ]
+          explanation: 'Gula darah puasa 114 mg/dL berada di zona perbatasan (100–125 mg/dL). Kondisi ini masih sangat bisa diperbaiki melalui pengaturan pola makan dan olahraga rutin.',
+          advice: ['Kurangi minuman manis, tepung olahan, dan porsi nasi berlebihan.', 'Lakukan olahraga aerobik ringan seperti jalan cepat 150 menit per minggu.']
         },
         lipid_high: {
           title: 'Cek Lab: Kolesterol 242 & Asam Urat 7.8',
-          status: 'TINGGI',
-          category: 'lipid',
-          vitals: { chol: 242, uric: 7.8 },
+          statusLevel: 'TINGGI',
+          statusLabel: 'Tinggi',
+          metrics: { cholesterol: 242, uricAcid: 7.8 },
           gauges: [
-            { label: 'Kolesterol Total', valueText: '242 mg/dL', percent: 82, zone: 'TINGGI', rangeHint: 'Ideal: < 200 mg/dL' },
-            { label: 'Asam Urat', valueText: '7.8 mg/dL', percent: 79, zone: 'TINGGI', rangeHint: 'Normal: ≤ 7.0 mg/dL' }
+            { label: 'Kolesterol Total', valueText: '242 mg/dL', percent: 76, zone: 'TINGGI', refRange: 'Ideal: < 200 mg/dL' },
+            { label: 'Asam Urat', valueText: '7.8 mg/dL', percent: 72, zone: 'TINGGI', refRange: 'Normal: ≤ 7.0 mg/dL' }
           ],
-          explanation: 'Kadar kolesterol total (242 mg/dL) dan asam urat (7.8 mg/dL) keduanya berada di atas batas normal sehingga perlu perhatian medis.',
-          advice: [
-            'Hindari jeroan, makanan laut tinggi purin, gorengan, dan perbanyak konsumsi air putih minimal 2 liter/hari.',
-            'Jadwalkan konsultasi dengan dokter untuk evaluasi profil lipid lengkap (LDL, HDL, Trigliserida).'
-          ]
+          explanation: 'Kadar kolesterol total (242 mg/dL) dan asam urat (7.8 mg/dL) berada di atas batas normal sehingga berisiko memicu plak pembuluh darah maupun nyeri sendi.',
+          advice: ['Hindari jeroan, santan kental, gorengan, makanan laut tinggi purin, dan minuman manis.', 'Perbanyak air putih dan konsultasikan hasil laboratorium ini ke dokter.']
         }
       };
 
-      const picked = scenarios[key] || scenarios.bp_normal;
+      const chosen = scenarios[type] || scenarios.bp_normal;
       closeCheckBottomSheet();
-      saveAndShowReport({
+      saveRecordAndRender({
         id: Date.now(),
-        timestamp: 'Mode Demo • ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        profileLabel,
-        ...picked
+        timestamp: 'Mode Demo',
+        source: 'Simulasi Demo',
+        profile: profileDesc,
+        ...chosen
       });
-      showToast('✨ Menampilkan laporan Mode Demo!');
     }
 
     // =========================================================================
-    // 9. RENDER LAPORAN SPECTRUM GAUGE & PEMBARUAN BENTO DASHBOARD
+    // 8. RENDER BENTO DASHBOARD, SPECTRUM GAUGE & RIWAYAT
     // =========================================================================
-    function saveAndShowReport(record) {
+    function getHistoryRecords() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveRecordAndRender(record) {
       const list = getHistoryRecords();
       list.unshift(record);
       if (list.length > 40) list.length = 40;
       localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
 
-      activeReport = record;
-      consultChatHistory = [];
-      refreshDashboardFromHistory();
+      currentActiveReport = record;
+      refreshBentoDashboard();
       renderActiveReportCard(record);
     }
 
-    function renderActiveReportCard(record) {
-      const section = document.getElementById('activeReportSection');
+    function refreshBentoDashboard() {
+      const records = getHistoryRecords();
+      const countEl = document.getElementById('dashboardRecordCount');
+      const navBadge = document.getElementById('navHistoryBadge');
+      if (countEl) countEl.textContent = `${records.length} pemeriksaan`;
+      if (navBadge) navBadge.textContent = records.length;
+
+      // Cari record terbaru masing-masing metrik
+      const bpRecs = records.filter((r) => r.metrics && r.metrics.sys && r.metrics.dia);
+      const pulseRecs = records.filter((r) => r.metrics && r.metrics.pulse);
+      const glucRecs = records.filter((r) => r.metrics && r.metrics.glucose);
+      const cholRecs = records.filter((r) => r.metrics && r.metrics.cholesterol);
+
+      // 1. Tekanan Darah
+      const bpValEl = document.getElementById('bentoBpValue');
+      const bpBadgeEl = document.getElementById('bentoBpBadge');
+      const bpSubEl = document.getElementById('bentoBpSub');
+      const bpSvg = document.getElementById('bentoBpSparkline');
+
+      if (bpRecs.length > 0) {
+        const latestBp = bpRecs[0];
+        if (bpValEl) bpValEl.textContent = `${latestBp.metrics.sys}/${latestBp.metrics.dia}`;
+        if (bpBadgeEl) {
+          bpBadgeEl.textContent = latestBp.statusLabel;
+          bpBadgeEl.className = latestBp.statusLevel === 'OPTIMAL'
+            ? 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold'
+            : (latestBp.statusLevel === 'TINGGI'
+              ? 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold'
+              : 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold');
+          bpBadgeEl.classList.remove('hidden');
+        }
+        if (bpSubEl) {
+          bpSubEl.textContent = latestBp.timestamp;
+          bpSubEl.classList.remove('hidden');
+        }
+        if (bpSvg) {
+          const pts = bpRecs.slice(0, 6).reverse().map((r, i, arr) => {
+            const x = arr.length === 1 ? 60 : Math.round(6 + (i * 108) / (arr.length - 1));
+            const y = Math.max(4, Math.min(22, Math.round(24 - ((r.metrics.sys - 80) / 90) * 20)));
+            return `${x},${y}`;
+          });
+          bpSvg.innerHTML = pts.length > 1
+            ? `<polyline points="${pts.join(' ')}" fill="none" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`
+            : `<line x1="6" y1="13" x2="114" y2="13" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" /><circle cx="60" cy="13" r="3.5" fill="#0D9488" />`;
+        }
+      } else {
+        if (bpValEl) bpValEl.textContent = '--/--';
+        if (bpBadgeEl) bpBadgeEl.classList.add('hidden');
+        if (bpSubEl) bpSubEl.classList.add('hidden');
+        if (bpSvg) bpSvg.innerHTML = '<line x1="2" y1="14" x2="118" y2="14" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round" />';
+      }
+
+      // 2. Detak Nadi
+      const pulseValEl = document.getElementById('bentoPulseValue');
+      const pulseDotEl = document.getElementById('bentoPulseDot');
+      const pulseStatEl = document.getElementById('bentoPulseStatus');
+      const pulseEcg = document.getElementById('bentoPulseEcg');
+
+      if (pulseRecs.length > 0) {
+        const latestP = pulseRecs[0];
+        if (pulseValEl) pulseValEl.textContent = latestP.metrics.pulse;
+        if (pulseDotEl) pulseDotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        if (pulseStatEl) {
+          pulseStatEl.textContent = latestP.metrics.pulse >= 60 && latestP.metrics.pulse <= 100 ? 'Irama Normal' : 'Perlu Pantau';
+          pulseStatEl.classList.remove('hidden');
+        }
+        if (pulseEcg) {
+          pulseEcg.innerHTML = '<path d="M2 12H22L28 4L35 19L41 8L46 12H88" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />';
+        }
+      } else {
+        if (pulseValEl) pulseValEl.textContent = '--';
+        if (pulseDotEl) pulseDotEl.className = 'w-2 h-2 rounded-full bg-slate-600';
+        if (pulseStatEl) pulseStatEl.classList.add('hidden');
+        if (pulseEcg) pulseEcg.innerHTML = '<line x1="2" y1="11" x2="88" y2="11" stroke="#475569" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round" />';
+      }
+
+      // 3. Gula Darah
+      const glucValEl = document.getElementById('bentoGlucoseValue');
+      const glucBadgeEl = document.getElementById('bentoGlucoseBadge');
+      const glucSubEl = document.getElementById('bentoGlucoseSub');
+
+      if (glucRecs.length > 0) {
+        const latestG = glucRecs[0];
+        if (glucValEl) glucValEl.textContent = latestG.metrics.glucose;
+        if (glucBadgeEl) {
+          glucBadgeEl.textContent = latestG.statusLabel;
+          glucBadgeEl.classList.remove('hidden');
+        }
+        if (glucSubEl) {
+          glucSubEl.textContent = `${latestG.metrics.glucoseTiming || 'Glukosa'} • ${latestG.timestamp}`;
+          glucSubEl.classList.remove('hidden');
+        }
+      } else {
+        if (glucValEl) glucValEl.textContent = '--';
+        if (glucBadgeEl) glucBadgeEl.classList.add('hidden');
+        if (glucSubEl) glucSubEl.classList.add('hidden');
+      }
+
+      // 4. Kolesterol Total
+      const cholValEl = document.getElementById('bentoCholValue');
+      const cholBadgeEl = document.getElementById('bentoCholBadge');
+      const cholSubEl = document.getElementById('bentoCholSub');
+
+      if (cholRecs.length > 0) {
+        const latestC = cholRecs[0];
+        if (cholValEl) cholValEl.textContent = latestC.metrics.cholesterol;
+        if (cholBadgeEl) {
+          cholBadgeEl.textContent = latestC.statusLabel;
+          cholBadgeEl.classList.remove('hidden');
+        }
+        if (cholSubEl) {
+          cholSubEl.textContent = latestC.timestamp;
+          cholSubEl.classList.remove('hidden');
+        }
+      } else {
+        if (cholValEl) cholValEl.textContent = '--';
+        if (cholBadgeEl) cholBadgeEl.classList.add('hidden');
+        if (cholSubEl) cholSubEl.classList.add('hidden');
+      }
+    }
+
+    function renderActiveReportCard(rec) {
+      const sec = document.getElementById('activeReportSection');
       const card = document.getElementById('reportMainCard');
       const badge = document.getElementById('reportStatusBadge');
       const titleEl = document.getElementById('reportTitleText');
@@ -1707,30 +1856,37 @@ Balas HANYA JSON valid dengan skema berikut:
       const gaugesEl = document.getElementById('spectrumGaugesList');
       const expEl = document.getElementById('reportExplanationText');
       const advEl = document.getElementById('reportAdviceList');
-      if (!section || !card) return;
+      if (!sec || !rec) return;
 
-      if (record.status === 'OPTIMAL') {
-        card.className = 'bg-white rounded-3xl p-5 border-2 border-emerald-300 shadow-sm space-y-4';
-        badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800';
-        badge.textContent = '✅ OPTIMAL';
-      } else if (record.status === 'TINGGI') {
-        card.className = 'bg-white rounded-3xl p-5 border-2 border-rose-300 shadow-sm space-y-4';
-        badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-rose-100 text-rose-800';
-        badge.textContent = '🚨 DI ATAS NORMAL';
+      if (titleEl) titleEl.textContent = rec.title;
+      if (metaEl) metaEl.textContent = `${rec.profile} • ${rec.timestamp}`;
+      if (expEl) expEl.textContent = rec.explanation;
+
+      if (rec.statusLevel === 'TINGGI') {
+        if (card) card.className = 'bg-white rounded-3xl p-5 border-2 border-rose-300 shadow-sm space-y-4';
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-rose-100 text-rose-800';
+          badge.textContent = `🚨 ${rec.statusLabel}`;
+        }
+      } else if (rec.statusLevel === 'PERBATASAN') {
+        if (card) card.className = 'bg-white rounded-3xl p-5 border-2 border-amber-300 shadow-sm space-y-4';
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800';
+          badge.textContent = `⚠️ ${rec.statusLabel}`;
+        }
       } else {
-        card.className = 'bg-white rounded-3xl p-5 border-2 border-amber-300 shadow-sm space-y-4';
-        badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800';
-        badge.textContent = '⚠️ PERBATASAN';
+        if (card) card.className = 'bg-white rounded-3xl p-5 border-2 border-emerald-300 shadow-sm space-y-4';
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800';
+          badge.textContent = `✅ ${rec.statusLabel}`;
+        }
       }
-
-      if (titleEl) titleEl.textContent = record.title;
-      if (metaEl) metaEl.textContent = `${record.profileLabel} • ${record.timestamp}`;
-      if (expEl) expEl.textContent = record.explanation;
 
       if (gaugesEl) {
         gaugesEl.innerHTML = '';
-        (record.gauges || []).forEach((g) => {
-          const pinColor = g.zone === 'TINGGI' ? 'bg-rose-600' : g.zone === 'PERBATASAN' ? 'bg-amber-500' : 'bg-emerald-600';
+        (rec.gauges || []).forEach((g) => {
+          const pct = Math.max(4, Math.min(96, Number(g.percent) || 50));
+          const pinColor = g.zone === 'TINGGI' ? 'bg-rose-600 border-white' : (g.zone === 'PERBATASAN' ? 'bg-amber-500 border-white' : 'bg-emerald-600 border-white');
           const row = document.createElement('div');
           row.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2';
           row.innerHTML = `
@@ -1739,14 +1895,18 @@ Balas HANYA JSON valid dengan skema berikut:
               <span class="font-black text-slate-900">${escapeHtml(g.valueText)}</span>
             </div>
             <div class="relative h-2.5 rounded-full overflow-hidden flex bg-slate-200">
-              <div class="w-1/2 bg-emerald-400"></div>
-              <div class="w-1/4 bg-amber-400"></div>
-              <div class="w-1/4 bg-rose-400"></div>
+              <div class="w-[45%] bg-emerald-400"></div>
+              <div class="w-[30%] bg-amber-400"></div>
+              <div class="w-[25%] bg-rose-400"></div>
             </div>
-            <div class="relative h-2 -mt-3.5">
-              <span style="left: ${Math.min(95, Math.max(5, Number(g.percent) || 50))}%" class=" -translate-x-1/2 absolute top-0 w-3.5 h-3.5 rounded-full ${pinColor} border-2 border-white shadow"></span>
+            <div class="relative h-2 -mt-3.5 pointer-events-none">
+              <span style="left: ${pct}%" class="absolute -translate-x-1/2 w-3.5 h-3.5 rounded-full ${pinColor} border-2 shadow-sm"></span>
             </div>
-            <p class="text-[10px] text-slate-500 font-medium pt-0.5">${escapeHtml(g.rangeHint || '')}</p>
+            <div class="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
+              <span>Optimal</span>
+              <span>${escapeHtml(g.refRange || '')}</span>
+              <span>Tinggi</span>
+            </div>
           `;
           gaugesEl.appendChild(row);
         });
@@ -1754,35 +1914,39 @@ Balas HANYA JSON valid dengan skema berikut:
 
       if (advEl) {
         advEl.innerHTML = '';
-        (record.advice || []).forEach((a) => {
+        (rec.advice || []).forEach((item) => {
           const li = document.createElement('li');
           li.className = 'text-xs text-slate-700 bg-teal-50/60 border border-teal-100 px-3 py-2 rounded-xl flex items-start gap-2';
-          li.innerHTML = `<span class="text-teal-600 font-bold">•</span><span>${escapeHtml(a)}</span>`;
+          li.innerHTML = `<span class="text-teal-600 font-extrabold">•</span><span>${escapeHtml(item)}</span>`;
           advEl.appendChild(li);
         });
       }
 
-      section.classList.remove('hidden');
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      sec.classList.remove('hidden');
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function closeActiveReport() {
-      document.getElementById('activeReportSection')?.classList.add('hidden');
+      const sec = document.getElementById('activeReportSection');
+      if (sec) sec.classList.add('hidden');
     }
 
     function copyReportToClipboard() {
-      if (!activeReport) return;
+      if (!currentActiveReport) return;
+      const r = currentActiveReport;
       const lines = [
-        '📋 RINGKASAN HASIL — SEHATCEK AI',
-        `Pemeriksaan : ${activeReport.title}`,
-        `Status      : ${activeReport.status}`,
-        `Profil      : ${activeReport.profileLabel}`,
+        '🩺 LAPORAN PEMERIKSAAN — SEHATCEK AI',
+        '━━━━━━━━━━━━━━━━━━━━━━',
+        `Pemeriksaan : ${r.title}`,
+        `Status      : ${r.statusLabel}`,
+        `Profil      : ${r.profile}`,
+        `Waktu       : ${r.timestamp}`,
         '',
-        'Penjelasan:',
-        activeReport.explanation,
+        '📝 DESKRIPSI SINGKAT:',
+        r.explanation,
         '',
-        'Saran:',
-        ...(activeReport.advice || []).map((a) => `• ${a}`)
+        '💡 SARAN TINDAK LANJUT:',
+        ...(r.advice || []).map((a) => `• ${a}`)
       ].join('\n');
 
       const ta = document.createElement('textarea');
@@ -1801,276 +1965,149 @@ Balas HANYA JSON valid dengan skema berikut:
       }
     }
 
-    function refreshDashboardFromHistory() {
-      const records = getHistoryRecords();
-      const countEl = document.getElementById('dashboardRecordCount');
-      const navBadge = document.getElementById('navHistoryBadge');
-      if (countEl) countEl.textContent = `${records.length} pemeriksaan`;
-      if (navBadge) navBadge.textContent = records.length;
-
-      // Cari data terbaru untuk tiap metrik
-      const latestBp = records.find((r) => r.vitals && r.vitals.sys && r.vitals.dia);
-      const latestPulse = records.find((r) => r.vitals && r.vitals.pulse);
-      const latestGlucose = records.find((r) => r.vitals && r.vitals.glucose);
-      const latestChol = records.find((r) => r.vitals && r.vitals.chol);
-
-      // Update Kartu Tekanan Darah
-      const bpVal = document.getElementById('bentoBpValue');
-      const bpBadge = document.getElementById('bentoBpBadge');
-      const bpSub = document.getElementById('bentoBpSub');
-      const bpSpark = document.getElementById('bentoBpSparkline');
-      if (latestBp && bpVal && bpBadge && bpSub) {
-        bpVal.textContent = `${latestBp.vitals.sys}/${latestBp.vitals.dia}`;
-        bpSub.textContent = latestBp.timestamp;
-        bpSub.classList.remove('hidden');
-        bpBadge.classList.remove('hidden');
-        if (latestBp.status === 'OPTIMAL') {
-          bpBadge.textContent = 'Optimal';
-          bpBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold';
-        } else if (latestBp.status === 'TINGGI') {
-          bpBadge.textContent = 'Tinggi';
-          bpBadge.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-bold';
-        } else {
-          bpBadge.textContent = 'Perbatasan';
-          bpBadge.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold';
-        }
-        if (bpSpark) {
-          bpSpark.innerHTML = '<polyline points="4,20 28,15 52,18 78,10 102,13 116,8" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /><circle cx="116" cy="8" r="3.5" fill="#0D9488" />';
-        }
-      } else if (bpVal && bpBadge && bpSub) {
-        bpVal.textContent = '--/--';
-        bpBadge.textContent = '';
-        bpBadge.classList.add('hidden');
-        bpSub.textContent = '';
-        bpSub.classList.add('hidden');
-        if (bpSpark) {
-          bpSpark.innerHTML = '<line x1="2" y1="14" x2="118" y2="14" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round" />';
-        }
-      }
-
-      // Update Kartu Detak Nadi
-      const pVal = document.getElementById('bentoPulseValue');
-      const pStat = document.getElementById('bentoPulseStatus');
-      const pDot = document.getElementById('bentoPulseDot');
-      const pEcg = document.getElementById('bentoPulseEcg');
-      if (latestPulse && pVal && pStat && pDot) {
-        pVal.textContent = latestPulse.vitals.pulse;
-        pStat.textContent = latestPulse.vitals.pulse >= 60 && latestPulse.vitals.pulse <= 100 ? 'Normal' : 'Perlu Pantau';
-        pStat.classList.remove('hidden');
-        pDot.className = 'w-2 h-2 rounded-full bg-teal-400';
-        if (pEcg) {
-          pEcg.innerHTML = '<polyline points="2,12 22,12 28,4 35,20 42,7 47,12 88,12" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />';
-        }
-      } else if (pVal && pStat && pDot) {
-        pVal.textContent = '--';
-        pStat.textContent = '';
-        pStat.classList.add('hidden');
-        pDot.className = 'w-2 h-2 rounded-full bg-slate-600';
-        if (pEcg) {
-          pEcg.innerHTML = '<line x1="2" y1="11" x2="88" y2="11" stroke="#475569" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round" />';
-        }
-      }
-
-      // Update Kartu Gula Darah
-      const gVal = document.getElementById('bentoGlucoseValue');
-      const gBadge = document.getElementById('bentoGlucoseBadge');
-      const gSub = document.getElementById('bentoGlucoseSub');
-      if (latestGlucose && gVal && gBadge && gSub) {
-        gVal.textContent = latestGlucose.vitals.glucose;
-        gBadge.textContent = latestGlucose.status === 'OPTIMAL' ? 'Normal' : latestGlucose.status === 'TINGGI' ? 'Tinggi' : 'Perbatasan';
-        gBadge.classList.remove('hidden');
-        gSub.textContent = `${latestGlucose.vitals.glucoseTiming || 'Cek'} • ${latestGlucose.timestamp}`;
-        gSub.classList.remove('hidden');
-      } else if (gVal && gBadge && gSub) {
-        gVal.textContent = '--';
-        gBadge.textContent = '';
-        gBadge.classList.add('hidden');
-        gSub.textContent = '';
-        gSub.classList.add('hidden');
-      }
-
-      // Update Kartu Kolesterol
-      const cVal = document.getElementById('bentoCholValue');
-      const cBadge = document.getElementById('bentoCholBadge');
-      const cSub = document.getElementById('bentoCholSub');
-      if (latestChol && cVal && cBadge && cSub) {
-        cVal.textContent = latestChol.vitals.chol;
-        cBadge.textContent = latestChol.status === 'OPTIMAL' ? 'Ideal' : latestChol.status === 'TINGGI' ? 'Tinggi' : 'Perbatasan';
-        cBadge.classList.remove('hidden');
-        cSub.textContent = latestChol.timestamp;
-        cSub.classList.remove('hidden');
-      } else if (cVal && cBadge && cSub) {
-        cVal.textContent = '--';
-        cBadge.textContent = '';
-        cBadge.classList.add('hidden');
-        cSub.textContent = '';
-        cSub.classList.add('hidden');
-      }
-    }
-
     // =========================================================================
-    // 10. MODAL RIWAYAT PEMERIKSAAN (CRUD LOCALSTORAGE)
+    // 9. MODAL RIWAYAT PEMERIKSAAN & MODAL CHATAI KONTEKSTUAL
     // =========================================================================
-    function getHistoryRecords() {
-      try {
-        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
     function openHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      if (!modal) return;
       renderHistoryModalList();
-      document.getElementById('historyModal')?.classList.remove('hidden');
+      modal.classList.remove('hidden');
     }
 
     function closeHistoryModal() {
-      document.getElementById('historyModal')?.classList.add('hidden');
+      const modal = document.getElementById('historyModal');
+      if (modal) modal.classList.add('hidden');
     }
 
     function renderHistoryModalList() {
       const list = getHistoryRecords();
       const emptyBox = document.getElementById('historyEmptyBox');
-      const container = document.getElementById('historyRecordsList');
+      const listEl = document.getElementById('historyRecordsList');
       const clearBtn = document.getElementById('btnClearAllHistory');
-      if (!container || !emptyBox) return;
+      if (!listEl || !emptyBox) return;
 
-      container.innerHTML = '';
+      listEl.innerHTML = '';
       if (list.length === 0) {
         emptyBox.classList.remove('hidden');
-        clearBtn?.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
         return;
       }
 
       emptyBox.classList.add('hidden');
-      clearBtn?.classList.remove('hidden');
+      if (clearBtn) clearBtn.classList.remove('hidden');
 
       list.forEach((item) => {
-        const pill = item.status === 'OPTIMAL'
-          ? 'bg-emerald-100 text-emerald-800'
-          : item.status === 'TINGGI'
-            ? 'bg-rose-100 text-rose-800'
-            : 'bg-amber-100 text-amber-800';
+        const badgeCls = item.statusLevel === 'TINGGI'
+          ? 'bg-rose-100 text-rose-800'
+          : (item.statusLevel === 'PERBATASAN' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
 
         const row = document.createElement('div');
         row.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2.5';
         row.innerHTML = `
           <div class="min-w-0 flex-1 cursor-pointer" onclick="selectHistoryRecord(${item.id})">
-            <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold ${pill}">${escapeHtml(item.status)}</span>
-              <span class="text-[10px] text-slate-400 truncate">${escapeHtml(item.timestamp || '')}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeCls}">${escapeHtml(item.statusLabel)}</span>
+              <span class="text-[10px] text-slate-400">${escapeHtml(item.timestamp)}</span>
             </div>
             <p class="text-xs font-extrabold text-slate-900 truncate mt-1">${escapeHtml(item.title)}</p>
-            <p class="text-[10px] text-slate-500 truncate">${escapeHtml(item.profileLabel || '')}</p>
+            <p class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(item.profile)}</p>
           </div>
-          <button type="button" onclick="deleteHistoryRecord(${item.id})" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs font-bold" title="Hapus">✕</button>
+          <button type="button" onclick="deleteSingleHistory(${item.id})" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-xs font-bold" title="Hapus">✕</button>
         `;
-        container.appendChild(row);
+        listEl.appendChild(row);
       });
     }
 
     function selectHistoryRecord(id) {
       const found = getHistoryRecords().find((r) => r.id === id);
       if (!found) return;
-      activeReport = found;
-      consultChatHistory = [];
+      currentActiveReport = found;
       closeHistoryModal();
       renderActiveReportCard(found);
     }
 
-    function deleteHistoryRecord(id) {
-      const updated = getHistoryRecords().filter((r) => r.id !== id);
-      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updated));
-      if (activeReport && activeReport.id === id) {
-        activeReport = null;
+    function deleteSingleHistory(id) {
+      const filtered = getHistoryRecords().filter((r) => r.id !== id);
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(filtered));
+      if (currentActiveReport && currentActiveReport.id === id) {
+        currentActiveReport = null;
         closeActiveReport();
       }
-      refreshDashboardFromHistory();
+      refreshBentoDashboard();
       renderHistoryModalList();
       showToast('🗑️ Riwayat dihapus.');
     }
 
     function clearAllHistoryRecords() {
       localStorage.removeItem(HISTORY_STORAGE_KEY);
-      activeReport = null;
+      currentActiveReport = null;
       closeActiveReport();
-      refreshDashboardFromHistory();
+      refreshBentoDashboard();
       renderHistoryModalList();
       showToast('🗑️ Semua riwayat telah dibersihkan.');
     }
 
-    // =========================================================================
-    // 11. MODAL KONSULTASI / CHATAI KONTEKSTUAL
-    // =========================================================================
+    // --- ChatAI Kesehatan ---
     function openConsultModal() {
-      // Gunakan hasil aktif, atau otomatis ambil pemeriksaan terakhir dari riwayat jika ada
-      if (!activeReport) {
-        const latest = getHistoryRecords()[0];
-        if (latest) activeReport = latest;
+      const modal = document.getElementById('consultModal');
+      const subEl = document.getElementById('consultContextSubtitle');
+      const areaEl = document.getElementById('consultMessagesArea');
+      if (!modal) return;
+
+      const contextRecord = currentActiveReport || getHistoryRecords()[0] || null;
+      if (subEl) {
+        subEl.textContent = contextRecord
+          ? `Konteks: ${contextRecord.title} (${contextRecord.statusLabel})`
+          : `Profil: ${getProfileLabelText()}`;
       }
 
-      const subtitle = document.getElementById('consultContextSubtitle');
-      const msgArea = document.getElementById('consultMessagesArea');
-
-      if (subtitle) {
-        subtitle.textContent = activeReport
-          ? `Konteks: ${activeReport.title}`
-          : 'ChatAI Edukasi Kesehatan Umum';
+      if (areaEl && consultChatHistory.length === 0) {
+        const greeting = contextRecord
+          ? `Halo! Saya siap membantu menjelaskan lebih lanjut hasil pemeriksaan **${contextRecord.title}** (${contextRecord.statusLabel}). Apa yang ingin Anda tanyakan?`
+          : `Halo! Saya asisten **ChatAI Kesehatan**. Silakan ajukan pertanyaan seputar tekanan darah, gula darah, kolesterol, atau hasil pemeriksaan Anda.`;
+        appendChatBubble('ai', greeting);
       }
 
-      if (msgArea && consultChatHistory.length === 0) {
-        msgArea.innerHTML = '';
-        const welcomeText = activeReport
-          ? `Halo! Selamat datang di <strong>ChatAI Kesehatan</strong>. Saya siap menjawab pertanyaan seputar hasil <strong>${escapeHtml(activeReport.title)}</strong> (${escapeHtml(activeReport.status)}) untuk profil <em>${escapeHtml(activeReport.profileLabel)}</em>. Silakan pilih pertanyaan cepat di atas atau ketik pertanyaan Anda.`
-          : `Halo! Selamat datang di <strong>ChatAI Kesehatan</strong>. Anda belum memiliki hasil tes yang dipilih. Anda tetap bisa bertanya seputar edukasi kesehatan umum, atau ketuk <strong>+ Cek Kesehatan</strong> terlebih dahulu untuk menganalisis hasil tes Anda.`;
-
-        appendConsultBubble('ai', welcomeText, true);
-      }
-
-      document.getElementById('consultModal')?.classList.remove('hidden');
+      modal.classList.remove('hidden');
     }
 
     function closeConsultModal() {
-      document.getElementById('consultModal')?.classList.add('hidden');
+      const modal = document.getElementById('consultModal');
+      if (modal) modal.classList.add('hidden');
     }
 
-    function appendConsultBubble(sender, text, isHtml = false) {
-      const area = document.getElementById('consultMessagesArea');
-      if (!area) return;
-
+    function appendChatBubble(sender, text) {
+      const areaEl = document.getElementById('consultMessagesArea');
+      if (!areaEl) return;
       const wrap = document.createElement('div');
       wrap.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
-
       const bubble = document.createElement('div');
       bubble.className = sender === 'user'
         ? 'max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-teal-600 text-white text-xs leading-relaxed shadow-2xs'
-        : 'max-w-[88%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-slate-800 text-xs leading-relaxed shadow-2xs';
-
-      if (isHtml) bubble.innerHTML = text;
-      else bubble.textContent = text;
-
+        : 'max-w-[86%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-slate-800 text-xs leading-relaxed shadow-2xs';
+      bubble.innerHTML = escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>');
       wrap.appendChild(bubble);
-      area.appendChild(wrap);
-      area.scrollTop = area.scrollHeight;
+      areaEl.appendChild(wrap);
+      areaEl.scrollTop = areaEl.scrollHeight;
     }
 
-    function askQuickPrompt(text) {
+    function askQuickPrompt(qText) {
       const input = document.getElementById('consultQuestionInput');
-      if (input) input.value = text;
+      if (input) input.value = qText;
       submitConsultMessage(new Event('submit'));
     }
 
     async function submitConsultMessage(e) {
       if (e) e.preventDefault();
       const input = document.getElementById('consultQuestionInput');
-      const sendBtn = document.getElementById('btnSendConsult');
+      const btn = document.getElementById('btnSendConsult');
       if (!input) return;
 
       const question = input.value.trim();
       if (!question) return;
 
-      const apiKey = getSavedApiKey();
+      const apiKey = getStoredApiKey();
       if (!apiKey) {
         closeConsultModal();
         toggleApiKeyModal(true, 'Masukkan Google Gemini API Key terlebih dahulu untuk menggunakan fitur ChatAI.');
@@ -2078,39 +2115,167 @@ Balas HANYA JSON valid dengan skema berikut:
       }
 
       input.value = '';
-      appendConsultBubble('user', question, false);
+      appendChatBubble('user', question);
       consultChatHistory.push({ role: 'user', text: question });
 
-      if (sendBtn) {
-        sendBtn.disabled = true;
-        sendBtn.textContent = '...';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '...';
       }
 
-      const contextDesc = activeReport
-        ? `Hasil pemeriksaan pengguna saat ini: "${activeReport.title}", Status: ${activeReport.status}, Penjelasan awal: "${activeReport.explanation}", Profil pengguna: ${activeReport.profileLabel}.`
-        : `Pengguna belum mengunggah hasil pemeriksaan spesifik. Profil pengguna: ${getProfileLabelText()}.`;
+      const contextRecord = currentActiveReport || getHistoryRecords()[0] || null;
+      const contextStr = contextRecord
+        ? `Hasil pemeriksaan terbaru pengguna: ${contextRecord.title} | Status: ${contextRecord.statusLabel} | Deskripsi: ${contextRecord.explanation}`
+        : 'Pengguna belum memiliki data pemeriksaan spesifik yang tersimpan.';
 
-      const sysInstruction = `Kamu adalah Asisten Edukasi Kesehatan 'SehatCek AI'. Jawab pertanyaan pengguna dengan bahasa Indonesia yang ramah, jelas, terstruktur (poin singkat bila perlu), dan empatik. Selalu ingatkan secara halus bahwa informasi ini bersifat edukatif dan bukan pengganti diagnosis dokter. Balas HANYA dalam format JSON: {"reply": "isi jawaban kamu"}`;
-      const prompt = `${contextDesc}\n\nPertanyaan pengguna: "${question}"`;
+      const sysInstruction = `Kamu adalah ChatAI Kesehatan pada aplikasi SehatCek AI. Jawab pertanyaan pengguna dengan bahasa Indonesia yang hangat, jelas, terstruktur (gunakan poin singkat bila perlu), dan aman secara medis. Ingatkan bahwa informasi ini bersifat edukatif dan bukan pengganti dokter.
+Profil klinis pengguna: ${getProfileLabelText()}.
+${contextStr}`;
 
-      try {
-        const res = await callGeminiFlashWithFallback(apiKey, sysInstruction, prompt, false);
-        const answer = res?.reply || 'Maaf, saya belum dapat memproses pertanyaan tersebut saat ini.';
-        consultChatHistory.push({ role: 'ai', text: answer });
-        appendConsultBubble('ai', answer, false);
-      } catch (err) {
-        appendConsultBubble('ai', '⚠️ Gagal terhubung ke AI: ' + (err.message || 'Periksa API Key atau koneksi internet.'), false);
-      } finally {
-        if (sendBtn) {
-          sendBtn.disabled = false;
-          sendBtn.textContent = 'Kirim';
-        }
+      const models = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash'];
+      let replyText = '';
+
+      for (const model of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysInstruction }] },
+              contents: [{ role: 'user', parts: [{ text: question }] }],
+              generationConfig: { temperature: 0.4 }
+            })
+          });
+          if (!res.ok) continue;
+          const json = await res.json();
+          replyText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (replyText) break;
+        } catch (_) {}
       }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Kirim';
+      }
+
+      if (!replyText) {
+        replyText = 'Maaf, koneksi ke server AI sedang terkendala. Pastikan API Key Anda aktif dan coba kirim ulang pertanyaan.';
+      }
+      consultChatHistory.push({ role: 'ai', text: replyText });
+      appendChatBubble('ai', replyText);
     }
 
     // =========================================================================
-    // 12. TOAST HELPER, ESCAPE HTML & INISIALISASI DOM
+    // 10. PWA INSTALL, GENERATOR IKON PNG, QRIS MODAL & UTILITAS
     // =========================================================================
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const box = document.getElementById('nativeInstallBox');
+      if (box) box.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      toggleInstallGuideModal(false);
+      showToast('🎉 SehatCek AI berhasil dipasang ke layar utama!');
+    });
+
+    function toggleInstallGuideModal(show) {
+      const modal = document.getElementById('installGuideModal');
+      if (!modal) return;
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        executeNativeInstall();
+      } else {
+        toggleInstallGuideModal(true);
+      }
+    }
+
+    async function executeNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        toggleInstallGuideModal(false);
+      }
+    }
+
+    function downloadGeneratedIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = size / 64;
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#0D9488');
+      grad.addColorStop(1, '#059669');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 4 * s;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(32 * s, 7 * s);
+      ctx.lineTo(12 * s, 15.5 * s);
+      ctx.lineTo(12 * s, 31 * s);
+      ctx.quadraticCurveTo(12 * s, 44.2 * s, 32 * s, 59 * s);
+      ctx.quadraticCurveTo(52 * s, 44.2 * s, 52 * s, 31 * s);
+      ctx.lineTo(52 * s, 15.5 * s);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#A7F3D0';
+      ctx.lineWidth = 3.8 * s;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(17 * s, 33 * s);
+      ctx.lineTo(24 * s, 33 * s);
+      ctx.lineTo(27.5 * s, 23 * s);
+      ctx.lineTo(32.5 * s, 42 * s);
+      ctx.lineTo(36.5 * s, 29 * s);
+      ctx.lineTo(39.5 * s, 33 * s);
+      ctx.lineTo(47 * s, 33 * s);
+      ctx.stroke();
+
+      const a = document.createElement('a');
+      a.download = `icon-${size}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast(`⬇️ icon-${size}.png berhasil diunduh!`);
+    }
+
+    function toggleSupportModal(show) {
+      const modal = document.getElementById('supportModal');
+      if (!modal) return;
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function initQrisFallback() {
+      const img = document.getElementById('qrisImage');
+      const fallback = document.getElementById('qrisFallbackBox');
+      if (!img) return;
+      let triedJpg = false;
+      img.addEventListener('error', () => {
+        if (!triedJpg) {
+          triedJpg = true;
+          img.src = './qris.jpg';
+        } else {
+          img.classList.add('hidden');
+          if (fallback) fallback.classList.remove('hidden');
+        }
+      });
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const banner = document.getElementById('toastBanner');
@@ -2123,7 +2288,18 @@ Balas HANYA JSON valid dengan skema berikut:
     }
 
     function hideToast() {
-      document.getElementById('toastBanner')?.classList.add('hidden');
+      const banner = document.getElementById('toastBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function formatTimestampNow() {
+      return new Date().toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
     }
 
     function escapeHtml(str) {
@@ -2137,14 +2313,12 @@ Balas HANYA JSON valid dengan skema berikut:
 
     document.addEventListener('DOMContentLoaded', () => {
       updateApiKeyUiStatus();
-      updatePwaInstallButton();
       updateProfileUi();
-      setupProfileListeners();
-      setupPhotoInputs();
-      setupQrisFallback();
-      refreshDashboardFromHistory();
+      initProfileListeners();
+      initPhotoUploaders();
+      initQrisFallback();
+      refreshBentoDashboard();
 
-      // Registrasi Service Worker PWA
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
