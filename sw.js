@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sehatcek-ai-cache-v2.1';
+const CACHE_NAME = 'sehatcek-ai-cache-v1.0';
 const APP_SHELL = [
   './',
   './index.html',
