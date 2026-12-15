@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SehatCek AI V.2.1 — Analisis Hasil Tes Kesehatan</title>
+  <title>SehatCek AI V.1.0 — Analisis Hasil Tes Kesehatan</title>
   <!-- Metadata PWA & Tampilan Layar Penuh Mobile -->
   <meta name="theme-color" content="#0D9488" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -100,7 +100,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-base font-extrabold text-slate-900 tracking-tight leading-none truncate">SehatCek AI</h1>
-              <span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80 text-[9px] font-extrabold tracking-wide shrink-0">V.2.1</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80 text-[9px] font-extrabold tracking-wide shrink-0">V.2.2</span>
             </div>
             <p class="text-[11px] text-slate-500 font-medium truncate mt-0.5">Asisten Analisis Hasil Tes Kesehatan</p>
           </div>
@@ -267,7 +267,7 @@
 
         <div class="grid grid-cols-12 gap-3">
           <!-- Kartu 1: Tekanan Darah (Lebar 7 Kolom) -->
-          <div onclick="openCheckBottomSheet('manual', 'bp')" class="col-span-7 bg-white rounded-3xl p-4 border border-slate-200/90 shadow-2xs cursor-pointer hover:border-teal-300 transition flex flex-col justify-between">
+          <div onclick="openCheckBottomSheet('check', 'inputSys')" class="col-span-7 bg-white rounded-3xl p-4 border border-slate-200/90 shadow-2xs cursor-pointer hover:border-teal-300 transition flex flex-col justify-between">
             <div class="flex items-start justify-between gap-1">
               <span class="text-xs font-bold text-slate-600">Tekanan Darah</span>
               <span id="bentoBpBadge" class="hidden px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold"></span>
@@ -290,7 +290,7 @@
           </div>
 
           <!-- Kartu 2: Detak Nadi (Tema Gelap Kontras #0F172A, Lebar 5 Kolom) -->
-          <div onclick="openCheckBottomSheet('manual', 'bp')" class="col-span-5 bg-[#0F172A] text-white rounded-3xl p-4 shadow-sm cursor-pointer hover:bg-slate-800 transition flex flex-col justify-between relative overflow-hidden">
+          <div onclick="openCheckBottomSheet('check', 'inputPulse')" class="col-span-5 bg-[#0F172A] text-white rounded-3xl p-4 shadow-sm cursor-pointer hover:bg-slate-800 transition flex flex-col justify-between relative overflow-hidden">
             <div class="absolute -right-5 -top-5 w-20 h-20 rounded-full bg-teal-500/15 pointer-events-none"></div>
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-300">Detak Nadi</span>
@@ -314,7 +314,7 @@
           </div>
 
           <!-- Kartu 3: Gula Darah (Pastel Biru Es, Lebar 6 Kolom) -->
-          <div onclick="openCheckBottomSheet('manual', 'glucose')" class="col-span-6 bg-[#EFF6FF] rounded-3xl p-3.5 border border-blue-200/70 cursor-pointer hover:border-blue-300 transition space-y-1.5">
+          <div onclick="openCheckBottomSheet('check', 'inputGlucoseVal')" class="col-span-6 bg-[#EFF6FF] rounded-3xl p-3.5 border border-blue-200/70 cursor-pointer hover:border-blue-300 transition space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-blue-900">🩸 Gula Darah</span>
               <span id="bentoGlucoseBadge" class="hidden px-2 py-0.5 rounded-full bg-white/80 text-slate-500 text-[9px] font-bold"></span>
@@ -327,7 +327,7 @@
           </div>
 
           <!-- Kartu 4: Kolesterol Total (Pastel Mint, Lebar 6 Kolom) -->
-          <div onclick="openCheckBottomSheet('manual', 'lipid')" class="col-span-6 bg-[#ECFDF5] rounded-3xl p-3.5 border border-emerald-200/70 cursor-pointer hover:border-emerald-300 transition space-y-1.5">
+          <div onclick="openCheckBottomSheet('check', 'inputCholVal')" class="col-span-6 bg-[#ECFDF5] rounded-3xl p-3.5 border border-emerald-200/70 cursor-pointer hover:border-emerald-300 transition space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold text-emerald-900">🧪 Kolesterol</span>
               <span id="bentoCholBadge" class="hidden px-2 py-0.5 rounded-full bg-white/80 text-slate-500 text-[9px] font-bold"></span>
@@ -378,10 +378,10 @@
           <!-- Clinical Spectrum Gauges Container -->
           <div id="spectrumGaugesList" class="space-y-3"></div>
 
-          <!-- Deskripsi Singkat -->
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-            <span class="text-[10px] font-extrabold text-teal-700 uppercase tracking-wider block">Deskripsi Singkat</span>
-            <p id="reportExplanationText" class="text-xs text-slate-800 leading-relaxed font-medium"></p>
+          <!-- Kesimpulan -->
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+            <span class="text-[10px] font-extrabold text-teal-700 uppercase tracking-wider block">Kesimpulan</span>
+            <p id="reportExplanationText" class="text-xs text-slate-800 leading-relaxed font-medium whitespace-pre-line"></p>
           </div>
 
           <!-- Saran Tindak Lanjut -->
@@ -431,7 +431,7 @@
         </button>
 
         <!-- Tengah (CTA Menonjol): + Cek Kesehatan -->
-        <button type="button" onclick="openCheckBottomSheet('photo')" class="shrink-0 py-3 px-4 rounded-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-extrabold shadow-md shadow-teal-600/25 transition flex items-center justify-center gap-1.5 active:scale-95">
+        <button type="button" onclick="openCheckBottomSheet('check')" class="shrink-0 py-3 px-4 rounded-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-extrabold shadow-md shadow-teal-600/25 transition flex items-center justify-center gap-1.5 active:scale-95">
           <span class="text-sm leading-none">+</span>
           <span>Cek Kesehatan</span>
         </button>
@@ -447,75 +447,126 @@
     </nav>
 
     <!-- ======================================================================= -->
-    <!-- 7. BOTTOM SHEET CHECK DRAWER (+ CEK KESEHATAN: FOTO, ANGKA, DEMO)      -->
+    <!-- 7. BOTTOM SHEET CHECK DRAWER (GABUNGAN MULTI-FOTO & ANGKA + MODE DEMO)  -->
     <!-- ======================================================================= -->
     <div id="checkBottomSheet" class="hidden fixed inset-0 z-50 flex items-end justify-center">
       <!-- Backdrop -->
       <div id="checkSheetBackdrop" onclick="closeCheckBottomSheet()" class="sheet-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-xs opacity-0"></div>
 
       <!-- Drawer Panel -->
-      <div id="checkSheetPanel" class="sheet-panel relative z-10 w-full max-w-md bg-white rounded-t-3xl p-5 shadow-2xl border-t border-slate-200 max-h-[88vh] overflow-y-auto translate-y-full space-y-4">
+      <div id="checkSheetPanel" class="sheet-panel relative z-10 w-full max-w-md bg-white rounded-t-3xl p-5 shadow-2xl border-t border-slate-200 max-h-[90vh] overflow-y-auto translate-y-full space-y-4">
         <!-- Drag Handle & Header -->
         <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto -mt-1"></div>
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Mulai Cek Kesehatan</h3>
-            <p class="text-[11px] text-slate-500">Pilih metode pemeriksaan yang Anda inginkan</p>
+            <h3 class="text-base font-extrabold text-slate-900">Cek Kesehatan Terpadu</h3>
+            <p class="text-[11px] text-slate-500">Isi foto, angka manual, atau kombinasikan keduanya sekaligus</p>
           </div>
           <button type="button" onclick="closeCheckBottomSheet()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center">✕</button>
         </div>
 
-        <!-- 3-Tab Mode Switcher -->
-        <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200/70">
-          <button type="button" id="sheetTabPhoto" onclick="switchCheckSheetTab('photo')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-teal-800 shadow-2xs transition flex items-center justify-center gap-1">
-            <span>📷</span><span>Scan Foto</span>
+        <!-- 2-Tab Mode Switcher -->
+        <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100 border border-slate-200/70">
+          <button type="button" id="sheetTabCheck" onclick="switchCheckSheetTab('check')" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-teal-800 shadow-2xs transition flex items-center justify-center gap-1.5">
+            <span>🩺</span><span>Foto &amp; Angka</span>
           </button>
-          <button type="button" id="sheetTabManual" onclick="switchCheckSheetTab('manual')" class="py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
-            <span>⌨️</span><span>Input Angka</span>
-          </button>
-          <button type="button" id="sheetTabDemo" onclick="switchCheckSheetTab('demo')" class="py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1">
+          <button type="button" id="sheetTabDemo" onclick="switchCheckSheetTab('demo')" class="py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
             <span>✨</span><span>Mode Demo</span>
           </button>
         </div>
 
-        <!-- PANEL A: SCAN FOTO AI (VISION) -->
-        <div id="sheetPanelPhoto" class="space-y-3.5">
+        <!-- PANEL A: GABUNGAN MULTI-FOTO & INPUT ANGKA MANUAL -->
+        <div id="sheetPanelCheck" class="space-y-4">
           <input type="file" id="medicalCameraInput" accept="image/*" capture="environment" class="hidden" />
-          <input type="file" id="medicalGalleryInput" accept="image/*" class="hidden" />
+          <input type="file" id="medicalGalleryInput" accept="image/*" multiple class="hidden" />
 
-          <div>
-            <label for="photoNoteInput" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Catatan / Keluhan Singkat (Opsional)</label>
-            <input type="text" id="photoNoteInput" placeholder="Contoh: Cek tensi pagi sebelum sarapan, pusing ringan..." class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:border-teal-600 focus:bg-white transition" />
+          <!-- BAGIAN 1: LAMPIRAN FOTO MEDIS (OPSIONAL, MAKS 4 FOTO) -->
+          <div class="rounded-3xl border border-teal-200/80 bg-teal-50/30 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm">📷</span>
+                <span class="text-xs font-extrabold text-slate-800">Foto Alat Medis / Lab</span>
+              </div>
+              <span id="photoCounterBadge" class="text-[10px] font-bold text-teal-700 bg-white px-2 py-0.5 rounded-full border border-teal-100">Opsional • Maks 4 foto</span>
+            </div>
+
+            <!-- Grid Thumbnail Foto Terlampir -->
+            <div id="multiPhotoGrid" class="hidden grid grid-cols-4 gap-2 pt-0.5"></div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="document.getElementById('medicalCameraInput').click()" class="py-2 px-3 rounded-xl bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-extrabold shadow-2xs transition flex items-center justify-center gap-1.5">
+                <span>📸</span><span>Ambil Kamera</span>
+              </button>
+              <button type="button" onclick="document.getElementById('medicalGalleryInput').click()" class="py-2 px-3 rounded-xl bg-white hover:bg-teal-50 text-slate-800 border border-slate-200 text-[11px] font-extrabold shadow-2xs transition flex items-center justify-center gap-1.5">
+                <span>🖼️</span><span>Pilih Galeri</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Upload & Preview Box -->
-          <div class="rounded-3xl border-2 border-dashed border-teal-500/35 bg-teal-50/30 p-4 text-center">
-            <div id="photoEmptyState" class="py-2 space-y-3">
-              <div class="w-12 h-12 rounded-2xl bg-white border border-teal-100 shadow-2xs mx-auto flex items-center justify-center text-teal-600 text-xl">🩺</div>
-              <div>
-                <p class="text-xs font-extrabold text-slate-800">Foto Layar Alat Medis atau Hasil Lab</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">Tensimeter, glukometer, oksimeter, maupun kertas cek lab</p>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="document.getElementById('medicalCameraInput').click()" class="py-2.5 px-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
-                  <span>📷</span><span>Kamera</span>
-                </button>
-                <button type="button" onclick="document.getElementById('medicalGalleryInput').click()" class="py-2.5 px-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
-                  <span>🖼️</span><span>Galeri</span>
-                </button>
+          <!-- BAGIAN 2: INPUT ANGKA MANUAL TERPADU (OPSIONAL / NIHIL DEFAULT) -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-xs font-extrabold text-slate-800">⌨️ Input Angka Pemeriksaan</span>
+              <button type="button" onclick="resetUnifiedFormInputs()" class="text-[10px] font-bold text-slate-400 hover:text-rose-600">Reset Isian</button>
+            </div>
+
+            <!-- Grup 1: Tekanan Darah & Nadi -->
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <span class="text-[10px] font-extrabold text-slate-600 uppercase tracking-wider block">💓 Tekanan Darah &amp; Nadi (mmHg / bpm)</span>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label for="inputSys" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Sistolik</label>
+                  <input type="number" id="inputSys" inputmode="numeric" placeholder="SYS" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label for="inputDia" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Diastolik</label>
+                  <input type="number" id="inputDia" inputmode="numeric" placeholder="DIA" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label for="inputPulse" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Nadi</label>
+                  <input type="number" id="inputPulse" inputmode="numeric" placeholder="bpm" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
               </div>
             </div>
 
-            <div id="photoPreviewState" class="hidden space-y-2.5">
-              <img id="medicalPhotoPreview" src="" alt="Preview Foto Medis" class="w-full max-h-48 object-contain rounded-2xl mx-auto bg-slate-900/5" />
-              <div class="flex items-center justify-between text-[11px] px-1">
-                <span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">⚡ Foto siap dianalisis</span>
-                <div class="flex items-center gap-2 font-bold text-teal-700">
-                  <button type="button" onclick="document.getElementById('medicalCameraInput').click()" class="hover:underline">Kamera</button>
-                  <span class="text-slate-300">|</span>
-                  <button type="button" onclick="document.getElementById('medicalGalleryInput').click()" class="hover:underline">Ganti</button>
+            <!-- Grup 2: Gula Darah -->
+            <div class="p-3 rounded-2xl bg-blue-50/40 border border-blue-200/70 space-y-2">
+              <span class="text-[10px] font-extrabold text-blue-900 uppercase tracking-wider block">🩸 Gula Darah (mg/dL)</span>
+              <div class="grid grid-cols-12 gap-2">
+                <div class="col-span-5">
+                  <label for="inputGlucoseVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Kadar</label>
+                  <input type="number" id="inputGlucoseVal" inputmode="numeric" placeholder="mg/dL" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div class="col-span-7">
+                  <label for="inputGlucoseTiming" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Waktu Cek</label>
+                  <select id="inputGlucoseTiming" class="w-full px-2.5 py-2 rounded-xl text-[11px] font-bold text-slate-800 bg-white border border-slate-200 focus:outline-none focus:border-teal-600">
+                    <option value="puasa">Puasa (8 Jam)</option>
+                    <option value="2jpp">2 Jam Stlh Makan</option>
+                    <option value="sewaktu">Sewaktu</option>
+                  </select>
                 </div>
               </div>
+            </div>
+
+            <!-- Grup 3: Kolesterol & Asam Urat -->
+            <div class="p-3 rounded-2xl bg-emerald-50/40 border border-emerald-200/70 space-y-2">
+              <span class="text-[10px] font-extrabold text-emerald-900 uppercase tracking-wider block">🧪 Kolesterol &amp; Asam Urat (mg/dL)</span>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="inputCholVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Kolesterol Total</label>
+                  <input type="number" id="inputCholVal" inputmode="numeric" placeholder="mg/dL" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label for="inputUricVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Asam Urat</label>
+                  <input type="number" id="inputUricVal" step="0.1" inputmode="decimal" placeholder="mg/dL" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Catatan / Keluhan Singkat -->
+            <div>
+              <label for="photoNoteInput" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Catatan / Keluhan (Opsional)</label>
+              <input type="text" id="photoNoteInput" placeholder="Contoh: Cek rutin pagi, pusing ringan, setelah olahraga..." class="w-full px-3.5 py-2.5 rounded-2xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:border-teal-600 focus:bg-white transition" />
             </div>
           </div>
 
@@ -525,89 +576,30 @@
               <span class="text-xl">🔬</span>
               <div class="absolute left-0 right-0 h-0.5 bg-teal-400 shadow-[0_0_8px_#2DD4BF] animate-scan-beam"></div>
             </div>
-            <p class="text-xs font-extrabold">AI Vision Sedang Membaca Angka Medis...</p>
-            <p class="text-[11px] text-slate-400">Menyesuaikan interpretasi dengan profil klinis Anda</p>
+            <p class="text-xs font-extrabold">AI Sedang Menganalisis Seluruh Data...</p>
+            <p class="text-[11px] text-slate-400">Menggabungkan foto, angka input &amp; profil klinis Anda</p>
           </div>
 
-          <button type="button" id="btnRunPhotoVision" onclick="analyzeMedicalPhotoWithGemini()" disabled class="w-full py-3.5 px-4 rounded-2xl bg-slate-200 text-slate-400 cursor-not-allowed text-xs font-extrabold transition flex items-center justify-center gap-2">
-            <span>🔍</span><span>Analisis Foto dengan AI</span>
+          <button type="button" id="btnRunUnifiedAnalysis" onclick="analyzeUnifiedHealthCheck()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-extrabold shadow-md transition flex items-center justify-center gap-2 active:scale-[0.99]">
+            <span>🔍</span><span>Analisis Semua Hasil</span>
           </button>
         </div>
 
-        <!-- PANEL B: INPUT ANGKA MANUAL (NIHIL SECARA DEFAULT) -->
-        <div id="sheetPanelManual" class="hidden space-y-3.5">
-          <!-- Sub-pilihan Kategori Tes -->
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" id="manualCatBp" onclick="switchManualCategory('bp')" class="py-2 px-2 rounded-xl text-[11px] font-extrabold border-2 border-teal-600 bg-teal-50 text-teal-800 transition">
-              💓 Tensi &amp; Nadi
-            </button>
-            <button type="button" id="manualCatGlucose" onclick="switchManualCategory('glucose')" class="py-2 px-2 rounded-xl text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 transition">
-              🩸 Gula Darah
-            </button>
-            <button type="button" id="manualCatLipid" onclick="switchManualCategory('lipid')" class="py-2 px-2 rounded-xl text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 transition">
-              🧪 Kolesterol/Urat
-            </button>
-          </div>
-
-          <!-- Form 1: Tekanan Darah & Nadi (Kosong / Nihil) -->
-          <div id="manualFormBp" class="space-y-3">
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="inputSys" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Sistolik / SYS (mmHg)</label>
-                <input type="number" id="inputSys" inputmode="numeric" placeholder="Contoh: 115" class="w-full px-3.5 py-2.5 rounded-2xl text-sm font-extrabold text-slate-900 bg-slate-50 border border-slate-200 focus:outline-none focus:border-teal-600 focus:bg-white" />
-              </div>
-              <div>
-                <label for="inputDia" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Diastolik / DIA (mmHg)</label>
-                <input type="number" id="inputDia" inputmode="numeric" placeholder="Contoh: 75" class="w-full px-3.5 py-2.5 rounded-2xl text-sm font-extrabold text-slate-900 bg-slate-50 border border-slate-200 focus:outline-none focus:border-teal-600 focus:bg-white" />
-              </div>
-            </div>
-            <div>
-              <label for="inputPulse" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Denyut Nadi / Pulse (bpm — Opsional)</label>
-              <input type="number" id="inputPulse" inputmode="numeric" placeholder="Contoh: 76" class="w-full px-3.5 py-2.5 rounded-2xl text-sm font-extrabold text-slate-900 bg-slate-50 border border-slate-200 focus:outline-none focus:border-teal-600 focus:bg-white" />
-            </div>
-          </div>
-
-          <!-- Form 2: Gula Darah (Kosong / Nihil) -->
-          <div id="manualFormGlucose" class="hidden space-y-3">
-            <div>
-              <label for="inputGlucoseTiming" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Waktu Pengukuran</label>
-              <select id="inputGlucoseTiming" class="w-full px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 focus:outline-none focus:border-teal-600 focus:bg-white">
-                <option value="puasa">Gula Darah Puasa (GDP — puasa 8 jam)</option>
-                <option value="2jpp">Gula Darah 2 Jam Setelah Makan (GD2PP)</option>
-                <option value="sewaktu">Gula Darah Sewaktu (GDS)</option>
-              </select>
-            </div>
-            <div>
-              <label for="inputGlucoseVal" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kadar Glukosa (mg/dL)</label>
-              <input type="number" id="inputGlucoseVal" inputmode="numeric" placeholder="Contoh: 95" class="w-full px-3.5 py-2.5 rounded-2xl text-sm font-extrabold text-slate-900 bg-slate-50 border border-slate-200 focus:outline-none focus:border-teal-600 focus:bg-white" />
-            </div>
-          </div>
-
-          <!-- Form 3: Kolesterol & Asam Urat (Kosong / Nihil) -->
-          <div id="manualFormLipid" class="hidden space-y-3">
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="inputCholVal" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kolesterol Total (mg/dL)</label>
-                <input type="number" id="inputCholVal" inputmode="numeric" placeholder="Contoh: 180" class="w-full px-3.5 py-2.5 rounded-2xl text-sm font-extrabold text-slate-900 bg-slate-50 border border-slate-200 focus:outline-none focus:border-teal-600 focus:bg-white" />
-              </div>
-              <div>
-                <label for="inputUricVal" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Asam Urat (mg/dL)</label>
-                <input type="number" id="inputUricVal" step="0.1" inputmode="decimal" placeholder="Contoh: 5.4" class="w-full px-3.5 py-2.5 rounded-2xl text-sm font-extrabold text-slate-900 bg-slate-50 border border-slate-200 focus:outline-none focus:border-teal-600 focus:bg-white" />
-              </div>
-            </div>
-            <p class="text-[10px] text-slate-400">Anda boleh mengisi salah satu atau keduanya sekaligus.</p>
-          </div>
-
-          <button type="button" onclick="analyzeManualMetrics()" class="w-full py-3.5 px-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2">
-            <span>📊</span><span>Hitung &amp; Analisis Hasil</span>
-          </button>
-        </div>
-
-        <!-- PANEL C: MODE DEMO SIMULASI INSTAN -->
+        <!-- PANEL B: MODE DEMO SIMULASI INSTAN -->
         <div id="sheetPanelDemo" class="hidden space-y-2.5">
           <p class="text-[11px] text-slate-600 leading-relaxed">
-            Pilih salah satu contoh hasil pemeriksaan berikut untuk melihat tampilan laporan lengkap tanpa memerlukan API Key:
+            Pilih salah satu skenario simulasi berikut untuk melihat laporan klinis lengkap tanpa memerlukan API Key:
           </p>
+
+          <button type="button" onclick="runDemoScenario('mcu_combo')" class="w-full p-3.5 rounded-2xl bg-teal-50/70 hover:bg-teal-100/80 border-2 border-teal-300 text-left flex items-center justify-between gap-2 transition">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <p class="text-xs font-extrabold text-teal-950">🩺 Paket Cek Lengkap (4 Parameter)</p>
+              </div>
+              <p class="text-[11px] text-teal-800 mt-0.5">Tensi 118/76 • Gula 96 • Kolesterol 212 • Asam Urat 6.1</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">Terpadu</span>
+          </button>
 
           <button type="button" onclick="runDemoScenario('bp_normal')" class="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 text-left flex items-center justify-between gap-2 transition">
             <div>
@@ -860,43 +852,35 @@
       diseases: []
     };
 
-    let uploadedPhotoBase64 = '';
-    let uploadedPhotoMime = 'image/jpeg';
+    let uploadedPhotos = []; // Array of { id, dataUrl, base64, mimeType }
     let currentActiveReport = null;
     let consultChatHistory = [];
     let deferredInstallPrompt = null;
 
     // =========================================================================
-    // 2. MANAJEMEN API KEY GEMINI (BYOK)
+    // 2. MANAJEMEN GOOGLE GEMINI API KEY (BYOK)
     // =========================================================================
     function getStoredApiKey() {
-      const saved = localStorage.getItem(API_KEY_STORAGE_KEY);
-      if (saved && saved.trim() !== '') return saved.trim();
-      if (typeof window.GEMINI_API_KEY === 'string' && window.GEMINI_API_KEY.trim() !== '') {
-        return window.GEMINI_API_KEY.trim();
-      }
-      return '';
+      const val = localStorage.getItem(API_KEY_STORAGE_KEY);
+      return val && val.trim() ? val.trim() : '';
     }
 
     function updateApiKeyUiStatus() {
       const key = getStoredApiKey();
       const dot = document.getElementById('apiKeyStatusDot');
-      const demoBanner = document.getElementById('demoPromoBanner');
+      const promoBanner = document.getElementById('demoPromoBanner');
       if (dot) {
         dot.className = key
           ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white absolute -top-0.5 -right-0.5'
           : 'w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white absolute -top-0.5 -right-0.5';
       }
-      if (demoBanner) {
-        if (key) {
-          demoBanner.classList.add('hidden');
-        } else {
-          demoBanner.classList.remove('hidden');
-        }
+      if (promoBanner) {
+        if (key) promoBanner.classList.add('hidden');
+        else promoBanner.classList.remove('hidden');
       }
     }
 
-    function toggleApiKeyModal(show, errorMsg = '') {
+    function toggleApiKeyModal(show, errorMessage = '') {
       const modal = document.getElementById('apiKeyModal');
       const input = document.getElementById('apiKeyInput');
       const errBox = document.getElementById('apiKeyErrorAlert');
@@ -908,14 +892,14 @@
           input.type = 'password';
           input.value = getStoredApiKey();
         }
-        const eyeShow = document.getElementById('eyeShowIcon');
-        const eyeHide = document.getElementById('eyeHideIcon');
-        if (eyeShow) eyeShow.classList.remove('hidden');
-        if (eyeHide) eyeHide.classList.add('hidden');
+        const showIcon = document.getElementById('eyeShowIcon');
+        const hideIcon = document.getElementById('eyeHideIcon');
+        if (showIcon) showIcon.classList.remove('hidden');
+        if (hideIcon) hideIcon.classList.add('hidden');
 
         if (errBox && errText) {
-          if (errorMsg) {
-            errText.textContent = errorMsg;
+          if (errorMessage) {
+            errText.textContent = errorMessage;
             errBox.classList.remove('hidden');
           } else {
             errBox.classList.add('hidden');
@@ -929,137 +913,117 @@
 
     function toggleApiKeyVisibility() {
       const input = document.getElementById('apiKeyInput');
-      const eyeShow = document.getElementById('eyeShowIcon');
-      const eyeHide = document.getElementById('eyeHideIcon');
+      const showIcon = document.getElementById('eyeShowIcon');
+      const hideIcon = document.getElementById('eyeHideIcon');
       if (!input) return;
+
       if (input.type === 'password') {
         input.type = 'text';
-        if (eyeShow) eyeShow.classList.add('hidden');
-        if (eyeHide) eyeHide.classList.remove('hidden');
+        if (showIcon) showIcon.classList.add('hidden');
+        if (hideIcon) hideIcon.classList.remove('hidden');
       } else {
         input.type = 'password';
-        if (eyeShow) eyeShow.classList.remove('hidden');
-        if (eyeHide) eyeHide.classList.add('hidden');
+        if (showIcon) showIcon.classList.remove('hidden');
+        if (hideIcon) hideIcon.classList.add('hidden');
       }
     }
 
     async function validateAndSaveApiKey() {
       const input = document.getElementById('apiKeyInput');
-      const btn = document.getElementById('btnSaveApiKey');
+      const saveBtn = document.getElementById('btnSaveApiKey');
       const errBox = document.getElementById('apiKeyErrorAlert');
       const errText = document.getElementById('apiKeyErrorText');
       if (!input) return;
 
-      const rawKey = input.value.trim().replace(/^["']|["']$/g, '').replace(/\s+/g, '');
-      input.value = rawKey;
+      const cleanedKey = input.value.trim().replace(/^["']|["']$/g, '').replace(/\s+/g, '');
+      input.value = cleanedKey;
       if (errBox) errBox.classList.add('hidden');
 
-      if (!rawKey || rawKey.length < 20) {
-        if (errText && errBox) {
-          errText.textContent = 'Masukkan kode API Key Google AI Studio yang valid (minimal 20 karakter).';
+      if (!cleanedKey || cleanedKey.length < 20) {
+        if (errBox && errText) {
+          errText.textContent = 'Masukkan kode API Key Google AI Studio yang valid.';
           errBox.classList.remove('hidden');
         }
         return;
       }
 
-      const prevText = btn ? btn.textContent : 'Simpan API Key';
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Memeriksa...';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Memvalidasi...';
       }
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(rawKey)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanedKey)}`, {
           cache: 'no-store'
         });
         if (!res.ok) {
-          let reason = 'API Key ditolak server Google. Periksa kembali kunci Anda.';
+          let msg = 'API Key ditolak oleh server Google. Periksa kembali kuncinya.';
           try {
             const errJson = await res.json();
-            if (errJson?.error?.message) reason = errJson.error.message;
+            if (errJson?.error?.message) msg = errJson.error.message;
           } catch (_) {}
-          throw new Error(reason);
+          throw new Error(msg);
         }
 
-        localStorage.setItem(API_KEY_STORAGE_KEY, rawKey);
-        window.GEMINI_API_KEY = rawKey;
+        localStorage.setItem(API_KEY_STORAGE_KEY, cleanedKey);
         updateApiKeyUiStatus();
         toggleApiKeyModal(false);
-        showToast('✅ API Key Gemini aktif & tersimpan!');
+        showToast('✅ API Key valid & aktif!');
       } catch (err) {
-        if (errText && errBox) {
+        if (errBox && errText) {
           errText.textContent = err.message || 'Gagal memvalidasi API Key.';
           errBox.classList.remove('hidden');
         }
       } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = prevText;
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Simpan API Key';
         }
       }
     }
 
     function deleteSavedApiKey() {
       localStorage.removeItem(API_KEY_STORAGE_KEY);
-      window.GEMINI_API_KEY = '';
       const input = document.getElementById('apiKeyInput');
       if (input) input.value = '';
       updateApiKeyUiStatus();
       toggleApiKeyModal(false);
-      showToast('🗑️ API Key dihapus dari perangkat ini.');
+      showToast('🗑️ API Key dihapus dari browser ini.');
     }
 
     // =========================================================================
-    // 3. PROFIL KLINIS DINAMIS (TERMASUK HAMIL/MENYUSUI & RIWAYAT PENYAKIT)
+    // 3. PROFIL KLINIS DINAMIS (TERMASUK KONDISI PEREMPUAN & RIWAYAT PENYAKIT)
     // =========================================================================
-    function toggleProfileAccordion() {
-      const body = document.getElementById('profileAccordionBody');
-      const chevron = document.getElementById('profileChevron');
-      const btn = document.getElementById('btnToggleProfile');
-      if (!body) return;
-      const isHidden = body.classList.contains('hidden');
-      if (isHidden) {
-        body.classList.remove('hidden');
-        if (chevron) chevron.classList.add('rotate-180');
-        if (btn) btn.setAttribute('aria-expanded', 'true');
-      } else {
-        body.classList.add('hidden');
-        if (chevron) chevron.classList.remove('rotate-180');
-        if (btn) btn.setAttribute('aria-expanded', 'false');
-      }
-    }
-
     function getProfileLabelText() {
-      let base = `${profileState.age} • ${profileState.gender}`;
-      if (profileState.gender === 'Perempuan' && profileState.femaleCondition !== 'Normal') {
-        base = `${profileState.age} • Perempuan (${profileState.femaleCondition})`;
-      }
-      if (profileState.diseases && profileState.diseases.length > 0) {
-        base += ` • Riwayat: ${profileState.diseases.join(', ')}`;
-      }
-      return base;
+      const genderPart = (profileState.gender === 'Perempuan' && profileState.femaleCondition !== 'Normal')
+        ? `Perempuan (${profileState.femaleCondition})`
+        : profileState.gender;
+      const diseasePart = profileState.diseases.length > 0
+        ? ` • Riwayat: ${profileState.diseases.join(', ')}`
+        : '';
+      return `${profileState.age} • ${genderPart}${diseasePart}`;
     }
 
     function updateProfileUi() {
       const summaryEl = document.getElementById('profileSummaryLine');
       const badgeEl = document.getElementById('profileBadgeTag');
-      const femaleBox = document.getElementById('femaleConditionBox');
       const diseaseCountEl = document.getElementById('diseaseSelectedCount');
+      const femaleBox = document.getElementById('femaleConditionBox');
 
-      if (summaryEl) summaryEl.textContent = getProfileLabelText();
+      if (summaryEl) {
+        summaryEl.textContent = getProfileLabelText();
+      }
 
-      if (femaleBox) {
-        if (profileState.gender === 'Perempuan') {
-          femaleBox.classList.remove('hidden');
+      if (badgeEl) {
+        if (profileState.gender === 'Perempuan' && profileState.femaleCondition !== 'Normal') {
+          badgeEl.textContent = profileState.femaleCondition;
+          badgeEl.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold';
+        } else if (profileState.diseases.length > 0) {
+          badgeEl.textContent = `${profileState.diseases.length} Riwayat`;
+          badgeEl.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold';
         } else {
-          femaleBox.classList.add('hidden');
-          profileState.femaleCondition = 'Normal';
-          document.querySelectorAll('.fcond-opt-btn').forEach((b) => {
-            const isNorm = b.getAttribute('data-fcond') === 'Normal';
-            b.className = isNorm
-              ? 'fcond-opt-btn py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-teal-600 bg-teal-50 text-teal-800 transition'
-              : 'fcond-opt-btn py-2 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 transition';
-          });
+          badgeEl.textContent = profileState.age.split(' ')[0];
+          badgeEl.className = 'px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold';
         }
       }
 
@@ -1069,17 +1033,29 @@
           : 'Tidak ada';
       }
 
-      if (badgeEl) {
-        if (profileState.diseases.length > 0) {
-          badgeEl.textContent = `${profileState.diseases.length} Riwayat`;
-          badgeEl.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold';
-        } else if (profileState.gender === 'Perempuan' && profileState.femaleCondition !== 'Normal') {
-          badgeEl.textContent = profileState.femaleCondition;
-          badgeEl.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold';
+      if (femaleBox) {
+        if (profileState.gender === 'Perempuan') {
+          femaleBox.classList.remove('hidden');
         } else {
-          badgeEl.textContent = profileState.age.split(' ')[0];
-          badgeEl.className = 'px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold';
+          femaleBox.classList.add('hidden');
         }
+      }
+    }
+
+    function toggleProfileAccordion() {
+      const body = document.getElementById('profileAccordionBody');
+      const chev = document.getElementById('profileChevron');
+      const btn = document.getElementById('btnToggleProfile');
+      if (!body) return;
+      const isHidden = body.classList.contains('hidden');
+      if (isHidden) {
+        body.classList.remove('hidden');
+        if (chev) chev.classList.add('rotate-180');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      } else {
+        body.classList.add('hidden');
+        if (chev) chev.classList.remove('rotate-180');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
       }
     }
 
@@ -1098,6 +1074,15 @@
       document.querySelectorAll('.gender-opt-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           profileState.gender = btn.getAttribute('data-gender');
+          if (profileState.gender !== 'Perempuan') {
+            profileState.femaleCondition = 'Normal';
+            document.querySelectorAll('.fcond-opt-btn').forEach((fb) => {
+              const isNorm = fb.getAttribute('data-fcond') === 'Normal';
+              fb.className = isNorm
+                ? 'fcond-opt-btn py-2 px-2 rounded-xl text-xs font-extrabold border-2 border-teal-600 bg-teal-50 text-teal-800 transition'
+                : 'fcond-opt-btn py-2 px-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 transition';
+            });
+          }
           document.querySelectorAll('.gender-opt-btn').forEach((b) => {
             b.className = 'gender-opt-btn py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-600 transition flex items-center justify-center gap-1.5';
           });
@@ -1119,14 +1104,14 @@
 
       document.querySelectorAll('.disease-opt-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const item = btn.getAttribute('data-disease');
-          const idx = profileState.diseases.indexOf(item);
+          const disease = btn.getAttribute('data-disease');
+          const idx = profileState.diseases.indexOf(disease);
           if (idx > -1) {
             profileState.diseases.splice(idx, 1);
             btn.className = 'disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition';
           } else {
-            profileState.diseases.push(item);
-            btn.className = 'disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-bold border-2 border-amber-500 bg-amber-50 text-amber-800 transition';
+            profileState.diseases.push(disease);
+            btn.className = 'disease-opt-btn py-1.5 px-2.5 rounded-xl text-[11px] font-extrabold border-2 border-amber-500 bg-amber-50 text-amber-900 shadow-2xs transition';
           }
           updateProfileUi();
         });
@@ -1134,23 +1119,26 @@
     }
 
     // =========================================================================
-    // 4. BOTTOM SHEET (+ CEK KESEHATAN) & NAVIGASI SUB-TAB
+    // 4. BOTTOM SHEET (+ CEK KESEHATAN TERPADU) & NAVIGASI SUB-TAB
     // =========================================================================
-    function openCheckBottomSheet(mode = 'photo', subCat = 'bp') {
+    function openCheckBottomSheet(mode = 'check', focusInputId = '') {
       const sheet = document.getElementById('checkBottomSheet');
       const backdrop = document.getElementById('checkSheetBackdrop');
       const panel = document.getElementById('checkSheetPanel');
       if (!sheet) return;
 
-      switchCheckSheetTab(mode);
-      if (mode === 'manual' && subCat) {
-        switchManualCategory(subCat);
-      }
+      switchCheckSheetTab(mode === 'demo' ? 'demo' : 'check');
 
       sheet.classList.remove('hidden');
       requestAnimationFrame(() => {
         if (backdrop) backdrop.classList.remove('opacity-0');
         if (panel) panel.classList.remove('translate-y-full');
+        if (focusInputId && mode !== 'demo') {
+          setTimeout(() => {
+            const targetEl = document.getElementById(focusInputId);
+            if (targetEl) targetEl.focus();
+          }, 280);
+        }
       });
     }
 
@@ -1169,8 +1157,7 @@
 
     function switchCheckSheetTab(tab) {
       const tabs = {
-        photo: { btn: 'sheetTabPhoto', panel: 'sheetPanelPhoto' },
-        manual: { btn: 'sheetTabManual', panel: 'sheetPanelManual' },
+        check: { btn: 'sheetTabCheck', panel: 'sheetPanelCheck' },
         demo: { btn: 'sheetTabDemo', panel: 'sheetPanelDemo' }
       };
 
@@ -1179,8 +1166,8 @@
         const panelEl = document.getElementById(tabs[key].panel);
         if (btnEl) {
           btnEl.className = key === tab
-            ? 'py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-teal-800 shadow-2xs transition flex items-center justify-center gap-1'
-            : 'py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1';
+            ? 'py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-teal-800 shadow-2xs transition flex items-center justify-center gap-1.5'
+            : 'py-2 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
         }
         if (panelEl) {
           if (key === tab) panelEl.classList.remove('hidden');
@@ -1189,29 +1176,18 @@
       });
     }
 
-    function switchManualCategory(cat) {
-      const map = {
-        bp: { btn: 'manualCatBp', form: 'manualFormBp' },
-        glucose: { btn: 'manualCatGlucose', form: 'manualFormGlucose' },
-        lipid: { btn: 'manualCatLipid', form: 'manualFormLipid' }
-      };
-      Object.keys(map).forEach((key) => {
-        const btnEl = document.getElementById(map[key].btn);
-        const formEl = document.getElementById(map[key].form);
-        if (btnEl) {
-          btnEl.className = key === cat
-            ? 'py-2 px-2 rounded-xl text-[11px] font-extrabold border-2 border-teal-600 bg-teal-50 text-teal-800 transition'
-            : 'py-2 px-2 rounded-xl text-[11px] font-semibold border border-slate-200 bg-slate-50 text-slate-600 transition';
-        }
-        if (formEl) {
-          if (key === cat) formEl.classList.remove('hidden');
-          else formEl.classList.add('hidden');
-        }
+    function resetUnifiedFormInputs() {
+      ['inputSys', 'inputDia', 'inputPulse', 'inputGlucoseVal', 'inputCholVal', 'inputUricVal', 'photoNoteInput'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
       });
+      uploadedPhotos = [];
+      renderMultiPhotoGrid();
+      showToast('🧹 Formulir & foto dibersihkan.');
     }
 
     // =========================================================================
-    // 5. UPLOAD FOTO & ANALISIS GEMINI VISION AI
+    // 5. MULTI-FOTO UPLOAD & ANALISIS TERPADU (FOTO + INPUT MANUAL)
     // =========================================================================
     function compressMedicalImage(file, maxDim = 1280, quality = 0.84) {
       return new Promise((resolve, reject) => {
@@ -1245,38 +1221,78 @@
       });
     }
 
+    function renderMultiPhotoGrid() {
+      const grid = document.getElementById('multiPhotoGrid');
+      const badge = document.getElementById('photoCounterBadge');
+      if (!grid) return;
+
+      if (badge) {
+        badge.textContent = uploadedPhotos.length > 0
+          ? `${uploadedPhotos.length}/4 foto terlampir`
+          : 'Opsional • Maks 4 foto';
+      }
+
+      grid.innerHTML = '';
+      if (uploadedPhotos.length === 0) {
+        grid.classList.add('hidden');
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      uploadedPhotos.forEach((photo, idx) => {
+        const card = document.createElement('div');
+        card.className = 'relative aspect-square rounded-2xl overflow-hidden border border-teal-200 bg-white shadow-2xs';
+        card.innerHTML = `
+          <img src="${photo.dataUrl}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeAttachedPhoto('${photo.id}')" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold flex items-center justify-center hover:bg-rose-600 transition" title="Hapus Foto">✕</button>
+          <span class="absolute bottom-1 left-1 px-1.5 py-0.2 rounded bg-slate-900/65 text-white text-[9px] font-bold">#${idx + 1}</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function removeAttachedPhoto(id) {
+      uploadedPhotos = uploadedPhotos.filter((p) => p.id !== id);
+      renderMultiPhotoGrid();
+    }
+
     function initPhotoUploaders() {
       const camInput = document.getElementById('medicalCameraInput');
       const galInput = document.getElementById('medicalGalleryInput');
 
-      async function onFilePicked(e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+      async function onFilesPicked(e) {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+
+        const remainingSlots = 4 - uploadedPhotos.length;
+        if (remainingSlots <= 0) {
+          showToast('⚠️ Maksimal 4 foto per sesi pemeriksaan.');
+          e.target.value = '';
+          return;
+        }
+
+        const toProcess = files.slice(0, remainingSlots);
         try {
-          const compressed = await compressMedicalImage(file);
-          uploadedPhotoBase64 = compressed.base64;
-          uploadedPhotoMime = compressed.mimeType;
-
-          const previewImg = document.getElementById('medicalPhotoPreview');
-          const emptyBox = document.getElementById('photoEmptyState');
-          const prevBox = document.getElementById('photoPreviewState');
-          const runBtn = document.getElementById('btnRunPhotoVision');
-
-          if (previewImg) previewImg.src = compressed.dataUrl;
-          if (emptyBox) emptyBox.classList.add('hidden');
-          if (prevBox) prevBox.classList.remove('hidden');
-          if (runBtn) {
-            runBtn.disabled = false;
-            runBtn.className = 'w-full py-3.5 px-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2';
+          for (const file of toProcess) {
+            const compressed = await compressMedicalImage(file);
+            uploadedPhotos.push({
+              id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              dataUrl: compressed.dataUrl,
+              base64: compressed.base64,
+              mimeType: compressed.mimeType
+            });
           }
-          showToast('📸 Foto siap dianalisis!');
+          renderMultiPhotoGrid();
+          showToast(`📸 ${toProcess.length} foto ditambahkan!`);
         } catch (err) {
           showToast('❌ ' + (err.message || 'Gagal memuat foto.'));
+        } finally {
+          e.target.value = '';
         }
       }
 
-      if (camInput) camInput.addEventListener('change', onFilePicked);
-      if (galInput) galInput.addEventListener('change', onFilePicked);
+      if (camInput) camInput.addEventListener('change', onFilesPicked);
+      if (galInput) galInput.addEventListener('change', onFilesPicked);
     }
 
     function extractJsonSafe(raw) {
@@ -1287,57 +1303,120 @@
       return JSON.parse(cleaned);
     }
 
-    async function analyzeMedicalPhotoWithGemini() {
-      const apiKey = getStoredApiKey();
-      if (!apiKey) {
-        closeCheckBottomSheet();
-        toggleApiKeyModal(true, 'Masukkan Google Gemini API Key terlebih dahulu untuk menganalisis foto medis.');
-        return;
-      }
-      if (!uploadedPhotoBase64) {
-        showToast('⚠️ Ambil atau pilih foto hasil tes terlebih dahulu.');
+    function collectManualFormValues() {
+      const sys = Number(document.getElementById('inputSys')?.value) || null;
+      const dia = Number(document.getElementById('inputDia')?.value) || null;
+      const pulse = Number(document.getElementById('inputPulse')?.value) || null;
+      const glucose = Number(document.getElementById('inputGlucoseVal')?.value) || null;
+      const glucoseTiming = document.getElementById('inputGlucoseTiming')?.value || 'puasa';
+      const cholesterol = Number(document.getElementById('inputCholVal')?.value) || null;
+      const uricAcid = Number(document.getElementById('inputUricVal')?.value) || null;
+      const note = (document.getElementById('photoNoteInput')?.value || '').trim();
+
+      const hasManualNumbers = Boolean(sys || dia || pulse || glucose || cholesterol || uricAcid);
+      return { sys, dia, pulse, glucose, glucoseTiming, cholesterol, uricAcid, note, hasManualNumbers };
+    }
+
+    async function analyzeUnifiedHealthCheck() {
+      const manual = collectManualFormValues();
+      const hasPhotos = uploadedPhotos.length > 0;
+
+      if (!hasPhotos && !manual.hasManualNumbers) {
+        showToast('⚠️ Unggah minimal 1 foto atau isi salah satu angka pemeriksaan.');
         return;
       }
 
+      if ((manual.sys && !manual.dia) || (!manual.sys && manual.dia)) {
+        showToast('⚠️ Lengkapi kedua angka Sistolik (SYS) dan Diastolik (DIA).');
+        return;
+      }
+
+      const apiKey = getStoredApiKey();
+
+      // Jika ada foto ATAU ada API Key aktif untuk analisis terpadu AI
+      if (hasPhotos) {
+        if (!apiKey) {
+          closeCheckBottomSheet();
+          toggleApiKeyModal(true, 'Masukkan Google Gemini API Key terlebih dahulu untuk menganalisis foto medis.');
+          return;
+        }
+        await runCombinedAiAnalysis(apiKey, uploadedPhotos, manual);
+        return;
+      }
+
+      // Jika hanya input angka manual tanpa foto:
+      // Gunakan AI terpadu jika API key tersedia agar analisis lintas-parameter lebih kaya,
+      // atau fallback instan ke kalkulator klinis lokal jika tanpa API key.
+      if (apiKey) {
+        await runCombinedAiAnalysis(apiKey, [], manual);
+      } else {
+        runLocalCombinedManualAnalysis(manual);
+      }
+    }
+
+    async function runCombinedAiAnalysis(apiKey, photos, manual) {
       const loadBox = document.getElementById('photoLoadingBox');
-      const runBtn = document.getElementById('btnRunPhotoVision');
+      const runBtn = document.getElementById('btnRunUnifiedAnalysis');
       if (loadBox) loadBox.classList.remove('hidden');
       if (runBtn) runBtn.disabled = true;
 
-      const userNote = (document.getElementById('photoNoteInput')?.value || '').trim();
       const profileDesc = getProfileLabelText();
+      const timingMap = { puasa: 'Puasa (GDP)', '2jpp': '2 Jam Setelah Makan (GD2PP)', sewaktu: 'Sewaktu (GDS)' };
 
-      const systemPrompt = `Kamu adalah Asisten Edukasi Kesehatan Klinis yang ramah, empatik, dan akurat. Tugasmu membaca foto layar alat medis (tensimeter, glukometer, oksimeter) atau lembar hasil cek lab, mengekstrak angkanya, dan menjelaskannya dalam bahasa awam yang mudah dipahami berdasarkan profil klinis pengguna.
+      const manualSummaryLines = [];
+      if (manual.sys && manual.dia) manualSummaryLines.push(`- Tekanan Darah: ${manual.sys}/${manual.dia} mmHg`);
+      if (manual.pulse) manualSummaryLines.push(`- Denyut Nadi: ${manual.pulse} bpm`);
+      if (manual.glucose) manualSummaryLines.push(`- Gula Darah (${timingMap[manual.glucoseTiming] || manual.glucoseTiming}): ${manual.glucose} mg/dL`);
+      if (manual.cholesterol) manualSummaryLines.push(`- Kolesterol Total: ${manual.cholesterol} mg/dL`);
+      if (manual.uricAcid) manualSummaryLines.push(`- Asam Urat: ${manual.uricAcid} mg/dL`);
+
+      const systemPrompt = `Kamu adalah Asisten Edukasi Kesehatan Klinis yang ramah, empatik, dan akurat. Tugasmu menganalisis SEMUA hasil tes kesehatan pengguna sekaligus dalam satu sesi terpadu—baik yang berasal dari satu atau beberapa foto alat medis/lembar lab, maupun dari angka input manual pengguna, serta melihat keterkaitan antar-hasil tersebut berdasarkan profil klinis pengguna.
 Selalu balas HANYA dalam format JSON valid dengan struktur persis berikut:
 {
-  "title": "Judul singkat pemeriksaan (misal: Tekanan Darah & Nadi / Gula Darah / Hasil Lab)",
+  "title": "Judul ringkas pemeriksaan terpadu (misal: Cek Kesehatan Terpadu / Tekanan Darah & Gula Darah)",
   "statusLevel": "OPTIMAL" | "PERBATASAN" | "TINGGI",
-  "statusLabel": "Label status singkat (misal: Optimal, Normal, Perbatasan, Tinggi)",
+  "statusLabel": "Label status keseluruhan singkat (misal: Optimal, Perbatasan, Perlu Perhatian)",
   "metrics": {
     "sys": number_atau_null,
     "dia": number_atau_null,
     "pulse": number_atau_null,
     "glucose": number_atau_null,
-    "glucoseTiming": "puasa" | "2jpp" | "sewaktu" | null,
+    "glucoseTiming": "Puasa" | "2 Jam PP" | "Sewaktu" | null,
     "cholesterol": number_atau_null,
     "uricAcid": number_atau_null
   },
   "gauges": [
     {
-      "label": "Nama parameter (misal: Sistolik / SYS)",
+      "label": "Nama parameter (misal: Sistolik / SYS, Gula Darah Puasa, Kolesterol Total)",
       "valueText": "113 mmHg",
       "percent": 0-100,
       "zone": "OPTIMAL" | "PERBATASAN" | "TINGGI",
       "refRange": "Normal: < 120 mmHg"
     }
   ],
-  "explanation": "Deskripsi singkat 2-3 kalimat yang menenangkan dan mudah dipahami orang awam sesuai profil klinis dan riwayat penyakit pengguna.",
-  "advice": ["Saran praktis 1", "Saran praktis 2", "Saran praktis 3"]
+  "explanation": "Kesimpulan komprehensif dan informatif dalam beberapa poin atau paragraf terstruktur yang menjelaskan: (1) arti klinis dari setiap parameter hasil tes secara mendetail, (2) hubungan atau interaksi antar-parameter apabila lebih dari satu parameter diperiksa, serta (3) penyesuaian dan implikasi khusus berdasarkan usia, jenis kelamin/kondisi kehamilan-menyusui, dan riwayat penyakit pengguna.",
+  "advice": ["Saran praktis terpadu 1", "Saran praktis terpadu 2", "Saran praktis terpadu 3"]
 }`;
 
-      const userPrompt = `Analisis foto hasil tes kesehatan ini untuk profil klinis: ${profileDesc}.
-${userNote ? `Catatan tambahan dari pengguna: "${userNote}".` : ''}
-Perhatikan usia, jenis kelamin, kondisi khusus (seperti Hamil/Menyusui bila ada), serta riwayat penyakit penyerta yang tercantum pada profil klinis saat memberikan interpretasi dan saran.`;
+      const userPromptParts = [
+        {
+          text: `Lakukan analisis klinis terpadu untuk profil berikut: ${profileDesc}.
+${photos.length > 0 ? `Pengguna melampirkan ${photos.length} foto hasil tes kesehatan.` : 'Pengguna tidak melampirkan foto dan hanya memasukkan angka pemeriksaan manual.'}
+${manualSummaryLines.length > 0 ? `Data angka manual yang diinput pengguna:\n${manualSummaryLines.join('\n')}` : 'Tidak ada input angka manual tambahan.'}
+${manual.note ? `Catatan/keluhan pengguna: "${manual.note}".` : ''}
+
+Instruksi penting:
+1. Gabungkan seluruh temuan dari foto dan angka manual menjadi SATU laporan terpadu tanpa duplikasi parameter yang sama.
+2. Buat item pada array "gauges" untuk setiap parameter yang terdeteksi (Sistolik, Diastolik, Nadi, Gula Darah, Kolesterol, Asam Urat, atau parameter lab lain di foto).
+3. Isi objek "metrics" dengan angka utama yang terdeteksi agar dashboard tanda vital ter-update otomatis.`
+        }
+      ];
+
+      photos.forEach((p) => {
+        userPromptParts.push({
+          inlineData: { mimeType: p.mimeType, data: p.base64 }
+        });
+      });
 
       const models = ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash'];
       let resultJson = null;
@@ -1351,13 +1430,7 @@ Perhatikan usia, jenis kelamin, kondisi khusus (seperti Hamil/Menyusui bila ada)
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{
-                role: 'user',
-                parts: [
-                  { text: userPrompt },
-                  { inlineData: { mimeType: uploadedPhotoMime, data: uploadedPhotoBase64 } }
-                ]
-              }],
+              contents: [{ role: 'user', parts: userPromptParts }],
               generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
             })
           });
@@ -1394,22 +1467,31 @@ Perhatikan usia, jenis kelamin, kondisi khusus (seperti Hamil/Menyusui bila ada)
       if (runBtn) runBtn.disabled = false;
 
       if (!resultJson) {
-        showToast('❌ Gagal membaca foto: ' + (lastErr?.message || 'Coba foto ulang lebih jelas.'));
+        // Jika foto kosong dan AI gagal jaringan, tetap bisa fallback ke kalkulator lokal
+        if (photos.length === 0 && manual.hasManualNumbers) {
+          runLocalCombinedManualAnalysis(manual);
+          return;
+        }
+        showToast('❌ Gagal menganalisis: ' + (lastErr?.message || 'Coba periksa koneksi atau foto ulang.'));
         return;
       }
+
+      const sourceTag = photos.length > 0 && manual.hasManualNumbers
+        ? `Kombinasi (${photos.length} Foto + Angka)`
+        : (photos.length > 0 ? `Scan ${photos.length} Foto AI` : 'Input Manual AI');
 
       const record = {
         id: Date.now(),
         timestamp: formatTimestampNow(),
-        source: 'Scan Foto AI',
+        source: sourceTag,
         profile: profileDesc,
-        title: resultJson.title || 'Hasil Scan Foto Medis',
+        title: resultJson.title || 'Hasil Cek Kesehatan Terpadu',
         statusLevel: (resultJson.statusLevel || 'OPTIMAL').toUpperCase(),
         statusLabel: resultJson.statusLabel || 'Teranalisis',
         metrics: resultJson.metrics || {},
         gauges: Array.isArray(resultJson.gauges) ? resultJson.gauges : [],
-        explanation: resultJson.explanation || 'Hasil pemeriksaan berhasil dibaca.',
-        advice: Array.isArray(resultJson.advice) ? resultJson.advice : ['Tetap jaga pola makan seimbang dan istirahat cukup.']
+        explanation: resultJson.explanation || 'Seluruh hasil pemeriksaan berhasil dianalisis.',
+        advice: Array.isArray(resultJson.advice) ? resultJson.advice : ['Jaga pola hidup sehat dan pantau kesehatan secara berkala.']
       };
 
       closeCheckBottomSheet();
@@ -1417,234 +1499,210 @@ Perhatikan usia, jenis kelamin, kondisi khusus (seperti Hamil/Menyusui bila ada)
     }
 
     // =========================================================================
-    // 6. KALKULASI KLINIS INPUT MANUAL (TANPA NILAI PRE-FILLED)
+    // 6. KALKULASI KLINIS LOKAL TERPADU (SAAT TANPA API KEY & TANPA FOTO)
     // =========================================================================
     function clampPct(val, min, max) {
       return Math.max(4, Math.min(96, Math.round(((val - min) / (max - min)) * 100)));
     }
 
-    function analyzeManualMetrics() {
-      const bpHidden = document.getElementById('manualFormBp')?.classList.contains('hidden');
-      const glucHidden = document.getElementById('manualFormGlucose')?.classList.contains('hidden');
-
+    function runLocalCombinedManualAnalysis(manual) {
       const isPregnant = profileState.gender === 'Perempuan' && profileState.femaleCondition === 'Hamil';
-      const hasHypertension = profileState.diseases.includes('Hipertensi');
-      const hasDiabetes = profileState.diseases.includes('Diabetes');
       const profileDesc = getProfileLabelText();
 
-      if (!bpHidden) {
-        const sys = Number(document.getElementById('inputSys')?.value);
-        const dia = Number(document.getElementById('inputDia')?.value);
-        const pulseRaw = document.getElementById('inputPulse')?.value;
-        const pulse = pulseRaw ? Number(pulseRaw) : null;
+      const gauges = [];
+      const summaryParts = [];
+      const adviceSet = new Set();
+      const titleParts = [];
+      let overallLevel = 'OPTIMAL';
+      let overallLabel = 'Optimal';
 
-        if (!sys || !dia || sys < 40 || dia < 30) {
-          showToast('⚠️ Isi angka Sistolik (SYS) dan Diastolik (DIA) yang valid.');
-          return;
+      function escalateStatus(newLevel, newLabel) {
+        const rank = { OPTIMAL: 1, PERBATASAN: 2, TINGGI: 3 };
+        if ((rank[newLevel] || 1) > (rank[overallLevel] || 1)) {
+          overallLevel = newLevel;
+          overallLabel = newLabel;
+        }
+      }
+
+      // 1. Tekanan Darah & Nadi
+      if (manual.sys && manual.dia) {
+        titleParts.push(`Tensi ${manual.sys}/${manual.dia}`);
+        if (manual.sys >= 140 || manual.dia >= 90) {
+          escalateStatus('TINGGI', 'Perlu Perhatian');
+          summaryParts.push(`• Tekanan Darah (${manual.sys}/${manual.dia} mmHg): Tergolong tinggi (≥140/90 mmHg). Tekanan sistolik mencerminkan beban pompa jantung yang meningkat, sedangkan diastolik menunjukkan resistensi pembuluh darah saat jantung beristirahat. Kondisi ini memerlukan pemantauan ketat agar tidak membebani pembuluh darah dan jantung.`);
+          adviceSet.add('Istirahat tenang 10–15 menit lalu ukur ulang tekanan darah; konsultasikan ke dokter bila tetap tinggi.');
+        } else if (manual.sys >= 120 || manual.dia >= 80 || manual.sys < 90 || manual.dia < 60) {
+          escalateStatus('PERBATASAN', 'Perbatasan');
+          summaryParts.push(`• Tekanan Darah (${manual.sys}/${manual.dia} mmHg): Berada di zona perbatasan (normal-tinggi 120–139/80–89 mmHg atau cenderung rendah <90/60 mmHg). Belum masuk kategori darurat, namun menjadi sinyal dini untuk memperbaiki pola istirahat, hidrasi, dan asupan natrium.`);
+          adviceSet.add('Batasi asupan garam (<5g/hari), kelola stres, dan pantau tekanan darah secara rutin.');
+        } else {
+          summaryParts.push(`• Tekanan Darah (${manual.sys}/${manual.dia} mmHg): Berada dalam rentang optimal (<120/80 mmHg), menandakan aliran darah dan elastisitas pembuluh darah bekerja dengan sangat baik.`);
+          adviceSet.add('Pertahankan pola makan seimbang rendah garam dan olahraga ringan rutin.');
         }
 
-        let level = 'OPTIMAL';
-        let label = 'Optimal';
-        let desc = `Tekanan darah Anda berada di angka ${sys}/${dia} mmHg yang tergolong optimal dan sehat.`;
-        const advice = [
-          'Pertahankan pola makan rendah garam (< 5 gram atau 1 sendok teh per hari).',
-          'Lakukan aktivitas fisik ringan hingga sedang minimal 30 menit sehari.'
-        ];
-
-        if (sys >= 140 || dia >= 90) {
-          level = 'TINGGI';
-          label = 'Hipertensi / Tinggi';
-          desc = `Angka ${sys}/${dia} mmHg berada di atas batas normal (≥140/90 mmHg).${isPregnant ? ' Pada ibu hamil, tekanan darah ≥140/90 mmHg perlu segera dievaluasi dokter kandungan untuk mencegah preeklamsia.' : ''}`;
-          advice.unshift('Istirahat tenang selama 10–15 menit lalu ukur ulang; segera konsultasikan ke dokter jika tetap tinggi.');
-        } else if (sys >= 120 || dia >= 80) {
-          level = 'PERBATASAN';
-          label = 'Perbatasan (Elevated)';
-          desc = `Tekanan darah ${sys}/${dia} mmHg berada pada zona perbatasan (pra-hipertensi).${hasHypertension ? ' Mengingat riwayat hipertensi Anda, pantau rutin pagi dan sore hari.' : ''}`;
-          advice.unshift('Kurangi makanan tinggi natrium, gorengan, dan kelola stres serta kualitas tidur.');
-        } else if (sys < 90 || dia < 60) {
-          level = 'PERBATASAN';
-          label = 'Cenderung Rendah';
-          desc = `Tekanan darah ${sys}/${dia} mmHg tergolong rendah (hipotensi ringan). Pastikan tubuh terhidrasi dengan baik.`;
-          advice.unshift('Minum air putih yang cukup dan hindari berdiri mendadak dari posisi duduk/berbaring.');
-        }
-
-        const gauges = [
+        gauges.push(
           {
             label: 'Sistolik (SYS)',
-            valueText: `${sys} mmHg`,
-            percent: clampPct(sys, 80, 170),
-            zone: sys >= 140 ? 'TINGGI' : (sys >= 120 || sys < 90 ? 'PERBATASAN' : 'OPTIMAL'),
+            valueText: `${manual.sys} mmHg`,
+            percent: clampPct(manual.sys, 80, 170),
+            zone: manual.sys >= 140 ? 'TINGGI' : (manual.sys >= 120 || manual.sys < 90 ? 'PERBATASAN' : 'OPTIMAL'),
             refRange: 'Optimal: 90 – 119 mmHg'
           },
           {
             label: 'Diastolik (DIA)',
-            valueText: `${dia} mmHg`,
-            percent: clampPct(dia, 50, 110),
-            zone: dia >= 90 ? 'TINGGI' : (dia >= 80 || dia < 60 ? 'PERBATASAN' : 'OPTIMAL'),
+            valueText: `${manual.dia} mmHg`,
+            percent: clampPct(manual.dia, 50, 110),
+            zone: manual.dia >= 90 ? 'TINGGI' : (manual.dia >= 80 || manual.dia < 60 ? 'PERBATASAN' : 'OPTIMAL'),
             refRange: 'Optimal: 60 – 79 mmHg'
           }
-        ];
-
-        if (pulse) {
-          const pZone = (pulse < 60 || pulse > 100) ? 'PERBATASAN' : 'OPTIMAL';
-          gauges.push({
-            label: 'Denyut Nadi (Pulse)',
-            valueText: `${pulse} bpm`,
-            percent: clampPct(pulse, 45, 130),
-            zone: pZone,
-            refRange: 'Normal istirahat: 60 – 100 bpm'
-          });
-        }
-
-        closeCheckBottomSheet();
-        saveRecordAndRender({
-          id: Date.now(),
-          timestamp: formatTimestampNow(),
-          source: 'Input Manual',
-          profile: profileDesc,
-          title: `Tekanan Darah ${sys}/${dia} mmHg`,
-          statusLevel: level,
-          statusLabel: label,
-          metrics: { sys, dia, pulse },
-          gauges,
-          explanation: desc,
-          advice
-        });
-        return;
+        );
       }
 
-      if (!glucHidden) {
-        const timing = document.getElementById('inputGlucoseTiming')?.value || 'puasa';
-        const val = Number(document.getElementById('inputGlucoseVal')?.value);
-        if (!val || val < 20) {
-          showToast('⚠️ Masukkan nilai kadar gula darah (mg/dL) yang valid.');
-          return;
+      if (manual.pulse) {
+        const pZone = (manual.pulse < 60 || manual.pulse > 100) ? 'PERBATASAN' : 'OPTIMAL';
+        if (pZone === 'PERBATASAN') {
+          escalateStatus('PERBATASAN', 'Perbatasan');
+          summaryParts.push(`• Denyut Nadi (${manual.pulse} bpm): Berada di luar rentang istirahat standar (60–100 bpm), yang dapat dipengaruhi aktivitas fisik sesaat sebelum pengukuran, kurang tidur, dehidrasi, atau efek kafein.`);
+        } else {
+          summaryParts.push(`• Denyut Nadi (${manual.pulse} bpm): Irama detak jantung istirahat tergolong normal (60–100 bpm) dan selaras dengan kondisi sirkulasi tubuh.`);
         }
+        gauges.push({
+          label: 'Denyut Nadi',
+          valueText: `${manual.pulse} bpm`,
+          percent: clampPct(manual.pulse, 45, 130),
+          zone: pZone,
+          refRange: 'Normal istirahat: 60 – 100 bpm'
+        });
+      }
 
-        let level = 'OPTIMAL';
-        let label = 'Normal';
-        let timingName = 'Puasa';
+      // 2. Gula Darah
+      let timingName = 'Puasa';
+      if (manual.glucose) {
+        let gZone = 'OPTIMAL';
         let refText = 'Normal Puasa: 70 – 99 mg/dL';
         let minG = 50, maxG = 200;
 
-        if (timing === 'puasa') {
+        if (manual.glucoseTiming === 'puasa') {
           timingName = 'Puasa';
-          refText = isPregnant ? 'Target Ibu Hamil Puasa: < 95 mg/dL' : 'Normal Puasa: 70 – 99 mg/dL';
-          if (val >= 126) { level = 'TINGGI'; label = 'Tinggi (Diabetes)'; }
-          else if (val >= (isPregnant ? 95 : 100)) { level = 'PERBATASAN'; label = 'Perbatasan (Prediabetes)'; }
-          else if (val < 70) { level = 'PERBATASAN'; label = 'Hipoglikemia (Rendah)'; }
-        } else if (timing === '2jpp') {
+          refText = isPregnant ? 'Target Hamil Puasa: < 95 mg/dL' : 'Normal Puasa: 70 – 99 mg/dL';
+          if (manual.glucose >= 126) { gZone = 'TINGGI'; escalateStatus('TINGGI', 'Tinggi'); }
+          else if (manual.glucose >= (isPregnant ? 95 : 100) || manual.glucose < 70) { gZone = 'PERBATASAN'; escalateStatus('PERBATASAN', 'Perbatasan'); }
+        } else if (manual.glucoseTiming === '2jpp') {
           timingName = '2 Jam PP';
-          refText = isPregnant ? 'Target Ibu Hamil 2JPP: < 120 mg/dL' : 'Normal 2 Jam PP: < 140 mg/dL';
+          refText = isPregnant ? 'Target Hamil 2JPP: < 120 mg/dL' : 'Normal 2 Jam PP: < 140 mg/dL';
           minG = 60; maxG = 260;
-          if (val >= 200) { level = 'TINGGI'; label = 'Tinggi'; }
-          else if (val >= (isPregnant ? 120 : 140)) { level = 'PERBATASAN'; label = 'Perbatasan'; }
+          if (manual.glucose >= 200) { gZone = 'TINGGI'; escalateStatus('TINGGI', 'Tinggi'); }
+          else if (manual.glucose >= (isPregnant ? 120 : 140)) { gZone = 'PERBATASAN'; escalateStatus('PERBATASAN', 'Perbatasan'); }
         } else {
           timingName = 'Sewaktu';
           refText = 'Normal Sewaktu: < 200 mg/dL';
           minG = 60; maxG = 280;
-          if (val >= 200) { level = 'TINGGI'; label = 'Tinggi'; }
-          else if (val >= 140) { level = 'PERBATASAN'; label = 'Waspada'; }
+          if (manual.glucose >= 200) { gZone = 'TINGGI'; escalateStatus('TINGGI', 'Tinggi'); }
+          else if (manual.glucose >= 140) { gZone = 'PERBATASAN'; escalateStatus('PERBATASAN', 'Perbatasan'); }
         }
 
-        const desc = level === 'OPTIMAL'
-          ? `Kadar gula darah ${timingName.toLowerCase()} Anda sebesar ${val} mg/dL berada dalam rentang normal yang sehat.`
-          : `Kadar gula darah ${timingName.toLowerCase()} sebesar ${val} mg/dL berada di luar rentang optimal.${hasDiabetes ? ' Karena terdapat riwayat diabetes pada profil, evaluasi pola karbohidrat dan jadwal obat Anda.' : ''}`;
+        titleParts.push(`Gula ${manual.glucose}`);
+        if (gZone === 'TINGGI') {
+          summaryParts.push(`• Gula Darah ${timingName} (${manual.glucose} mg/dL): Melampaui ambang batas normal (${refText}). Kadar glukosa berlebih dalam darah dalam jangka panjang dapat memengaruhi kesehatan pembuluh darah kecil dan saraf.`);
+        } else if (gZone === 'PERBATASAN') {
+          summaryParts.push(`• Gula Darah ${timingName} (${manual.glucose} mg/dL): Berada pada zona perbatasan / prediabetes (${refText}). Ini adalah fase peringatan awal yang sangat responsif terhadap perbaikan pola makan dan aktivitas fisik.`);
+        } else {
+          summaryParts.push(`• Gula Darah ${timingName} (${manual.glucose} mg/dL): Berada dalam batas normal (${refText}), menunjukkan metabolisme glukosa dan respons insulin tubuh berjalan efektif.`);
+        }
+        if (gZone !== 'OPTIMAL') {
+          adviceSet.add('Kurangi gula sederhana, minuman manis, serta lakukan jalan kaki ringan 15–20 menit setelah makan.');
+        }
 
-        const advice = level === 'OPTIMAL'
-          ? ['Pertahankan asupan karbohidrat kompleks berserat tinggi (sayur, biji-bijian).', 'Batasi minuman manis kemasan untuk menjaga kestabilan glukosa.']
-          : ['Kurangi gula sederhana, nasi putih berlebih, dan minuman berpemanis.', 'Lakukan jalan kaki ringan 15–20 menit setelah makan dan konsultasikan hasil ke dokter.'];
-
-        closeCheckBottomSheet();
-        saveRecordAndRender({
-          id: Date.now(),
-          timestamp: formatTimestampNow(),
-          source: 'Input Manual',
-          profile: profileDesc,
-          title: `Gula Darah ${timingName}: ${val} mg/dL`,
-          statusLevel: level,
-          statusLabel: label,
-          metrics: { glucose: val, glucoseTiming: timingName },
-          gauges: [{
-            label: `Glukosa (${timingName})`,
-            valueText: `${val} mg/dL`,
-            percent: clampPct(val, minG, maxG),
-            zone: level,
-            refRange: refText
-          }],
-          explanation: desc,
-          advice
+        gauges.push({
+          label: `Gula Darah (${timingName})`,
+          valueText: `${manual.glucose} mg/dL`,
+          percent: clampPct(manual.glucose, minG, maxG),
+          zone: gZone,
+          refRange: refText
         });
-        return;
       }
 
-      // Form 3: Kolesterol & Asam Urat
-      const cholRaw = document.getElementById('inputCholVal')?.value;
-      const uricRaw = document.getElementById('inputUricVal')?.value;
-      const chol = cholRaw ? Number(cholRaw) : null;
-      const uric = uricRaw ? Number(uricRaw) : null;
-
-      if (!chol && !uric) {
-        showToast('⚠️ Isi minimal Kolesterol Total atau Asam Urat.');
-        return;
-      }
-
-      const gauges = [];
-      let overallLevel = 'OPTIMAL';
-      let overallLabel = 'Ideal';
-      const notes = [];
-
-      if (chol) {
+      // 3. Kolesterol Total
+      if (manual.cholesterol) {
+        titleParts.push(`Kolesterol ${manual.cholesterol}`);
         let cZone = 'OPTIMAL';
-        if (chol >= 240) { cZone = 'TINGGI'; overallLevel = 'TINGGI'; overallLabel = 'Tinggi'; notes.push(`Kolesterol total ${chol} mg/dL tergolong tinggi (≥240 mg/dL).`); }
-        else if (chol >= 200) { cZone = 'PERBATASAN'; if (overallLevel === 'OPTIMAL') { overallLevel = 'PERBATASAN'; overallLabel = 'Perbatasan'; } notes.push(`Kolesterol total ${chol} mg/dL berada di batas atas (200–239 mg/dL).`); }
-        else { notes.push(`Kolesterol total ${chol} mg/dL berada dalam kategori ideal (<200 mg/dL).`); }
+        if (manual.cholesterol >= 240) {
+          cZone = 'TINGGI';
+          escalateStatus('TINGGI', 'Tinggi');
+          summaryParts.push(`• Kolesterol Total (${manual.cholesterol} mg/dL): Tergolong tinggi (≥240 mg/dL). Kelebihan lemak darah berpotensi membentuk timbunan plak pada dinding pembuluh darah, terutama jika disertai tekanan darah atau gula darah yang meningkat.`);
+        } else if (manual.cholesterol >= 200) {
+          cZone = 'PERBATASAN';
+          escalateStatus('PERBATASAN', 'Perbatasan');
+          summaryParts.push(`• Kolesterol Total (${manual.cholesterol} mg/dL): Berada di batas atas / borderline (200–239 mg/dL). Memerlukan pembatasan lemak jenuh dan kolesterol harian agar tidak meningkat ke kategori tinggi.`);
+        } else {
+          summaryParts.push(`• Kolesterol Total (${manual.cholesterol} mg/dL): Tergolong ideal (<200 mg/dL), membantu menjaga kelancaran sirkulasi darah dan menurunkan risiko penyumbatan pembuluh darah.`);
+        }
+
+        if (cZone !== 'OPTIMAL') {
+          adviceSet.add('Batasi gorengan, santan kental, dan lemak jenuh; perbanyak serat larut dari sayur dan oat.');
+        }
 
         gauges.push({
           label: 'Kolesterol Total',
-          valueText: `${chol} mg/dL`,
-          percent: clampPct(chol, 120, 300),
+          valueText: `${manual.cholesterol} mg/dL`,
+          percent: clampPct(manual.cholesterol, 120, 300),
           zone: cZone,
           refRange: 'Ideal: < 200 mg/dL'
         });
       }
 
-      if (uric) {
+      // 4. Asam Urat
+      if (manual.uricAcid) {
+        titleParts.push(`Asam Urat ${manual.uricAcid}`);
         const maxUric = profileState.gender === 'Perempuan' ? 6.0 : 7.0;
         let uZone = 'OPTIMAL';
-        if (uric > maxUric) {
-          uZone = uric >= maxUric + 1.5 ? 'TINGGI' : 'PERBATASAN';
-          if (uZone === 'TINGGI') { overallLevel = 'TINGGI'; overallLabel = 'Tinggi'; }
-          else if (overallLevel === 'OPTIMAL') { overallLevel = 'PERBATASAN'; overallLabel = 'Perbatasan'; }
-          notes.push(`Asam urat ${uric} mg/dL melebihi batas normal ${profileState.gender.toLowerCase()} (≤${maxUric} mg/dL).`);
+        if (manual.uricAcid > maxUric) {
+          uZone = manual.uricAcid >= maxUric + 1.5 ? 'TINGGI' : 'PERBATASAN';
+          escalateStatus(uZone, uZone === 'TINGGI' ? 'Tinggi' : 'Perbatasan');
+          summaryParts.push(`• Asam Urat (${manual.uricAcid} mg/dL): Melebihi batas normal untuk ${profileState.gender.toLowerCase()} (≤${maxUric} mg/dL). Penumpukan kristal asam urat berisiko memicu peradangan atau nyeri pada persendian seperti jempol kaki dan lutut.`);
+          adviceSet.add('Hindari jeroan, emping/melinjo, makanan laut tinggi purin, serta perbanyak minum air putih 2 liter/hari.');
         } else {
-          notes.push(`Asam urat ${uric} mg/dL tergolong normal (≤${maxUric} mg/dL).`);
+          summaryParts.push(`• Asam Urat (${manual.uricAcid} mg/dL): Berada dalam batas normal (≤${maxUric} mg/dL), menunjukkan pembuangan sisa metabolisme purin oleh ginjal berlangsung baik.`);
         }
 
         gauges.push({
           label: 'Asam Urat',
-          valueText: `${uric} mg/dL`,
-          percent: clampPct(uric, 2.5, 10.5),
+          valueText: `${manual.uricAcid} mg/dL`,
+          percent: clampPct(manual.uricAcid, 2.5, 10.5),
           zone: uZone,
           refRange: `Normal ${profileState.gender}: ≤ ${maxUric} mg/dL`
         });
+      }
+
+      if (adviceSet.size === 0) {
+        adviceSet.add('Pertahankan gaya hidup sehat, cukup minum air putih, dan tidur 7–8 jam per malam.');
+      }
+
+      if (profileState.diseases.length > 0) {
+        summaryParts.push(`• Catatan Profil Klinis: Mengingat adanya riwayat ${profileState.diseases.join(', ')}, menjaga kestabilan seluruh parameter di atas menjadi kunci penting untuk mencegah komplikasi jangka panjang.`);
       }
 
       closeCheckBottomSheet();
       saveRecordAndRender({
         id: Date.now(),
         timestamp: formatTimestampNow(),
-        source: 'Input Manual',
+        source: 'Input Manual Terpadu',
         profile: profileDesc,
-        title: chol && uric ? `Kolesterol ${chol} & Asam Urat ${uric}` : (chol ? `Kolesterol Total: ${chol} mg/dL` : `Asam Urat: ${uric} mg/dL`),
+        title: titleParts.length > 1 ? `Cek Terpadu: ${titleParts.join(' • ')}` : (titleParts[0] || 'Hasil Pemeriksaan'),
         statusLevel: overallLevel,
         statusLabel: overallLabel,
-        metrics: { cholesterol: chol, uricAcid: uric },
+        metrics: {
+          sys: manual.sys,
+          dia: manual.dia,
+          pulse: manual.pulse,
+          glucose: manual.glucose,
+          glucoseTiming: manual.glucose ? timingName : null,
+          cholesterol: manual.cholesterol,
+          uricAcid: manual.uricAcid
+        },
         gauges,
-        explanation: notes.join(' '),
-        advice: overallLevel === 'OPTIMAL'
-          ? ['Pertahankan konsumsi lemak sehat (ikan, alpukat, kacang-kacangan) dan cukup minum air putih.']
-          : ['Batasi gorengan, jeroan, daging merah berlemak, emping/melinjo, serta minuman manis.', 'Perbanyak air putih 2 liter/hari dan diskusikan hasil lab ini dengan dokter.']
+        explanation: summaryParts.join('\n\n'),
+        advice: Array.from(adviceSet)
       });
     }
 
@@ -1654,6 +1712,23 @@ Perhatikan usia, jenis kelamin, kondisi khusus (seperti Hamil/Menyusui bila ada)
     function runDemoScenario(type) {
       const profileDesc = getProfileLabelText();
       const scenarios = {
+        mcu_combo: {
+          title: 'Paket Cek Terpadu (4 Parameter)',
+          statusLevel: 'PERBATASAN',
+          statusLabel: 'Perbatasan',
+          metrics: { sys: 118, dia: 76, pulse: 74, glucose: 96, glucoseTiming: 'Puasa', cholesterol: 212, uricAcid: 6.1 },
+          gauges: [
+            { label: 'Tekanan Darah (SYS/DIA)', valueText: '118/76 mmHg', percent: 42, zone: 'OPTIMAL', refRange: 'Optimal: < 120/80 mmHg' },
+            { label: 'Gula Darah (Puasa)', valueText: '96 mg/dL', percent: 40, zone: 'OPTIMAL', refRange: 'Normal Puasa: 70 – 99 mg/dL' },
+            { label: 'Kolesterol Total', valueText: '212 mg/dL', percent: 54, zone: 'PERBATASAN', refRange: 'Ideal: < 200 mg/dL' },
+            { label: 'Asam Urat', valueText: '6.1 mg/dL', percent: 44, zone: 'OPTIMAL', refRange: 'Normal Pria: ≤ 7.0 mg/dL' }
+          ],
+          explanation: '• Tekanan Darah (118/76 mmHg) & Gula Darah Puasa (96 mg/dL): Keduanya berada dalam kategori optimal dan normal, menandakan fungsi kardiovaskular serta metabolisme glukosa saat berpuasa berjalan seimbang.\n\n• Kolesterol Total (212 mg/dL): Sedikit melewati batas ideal (<200 mg/dL) dan masuk zona perbatasan (borderline). Walaupun tensi masih bagus, peningkatan kolesterol dini perlu dikendalikan agar tidak menumpuk di dinding pembuluh darah.\n\n• Asam Urat (6.1 mg/dL): Masih dalam rentang normal sehingga risiko serangan nyeri sendi akibat kristal purin tergolong rendah.',
+          advice: [
+            'Kurangi gorengan, santan kental, dan daging berlemak untuk menurunkan kolesterol ke bawah 200 mg/dL.',
+            'Pertahankan aktivitas fisik aerobik minimal 30 menit sehari untuk menjaga tensi dan gula darah tetap stabil.'
+          ]
+        },
         bp_normal: {
           title: 'Tensimeter Digital: 113 / 73 mmHg',
           statusLevel: 'OPTIMAL',
@@ -1664,7 +1739,7 @@ Perhatikan usia, jenis kelamin, kondisi khusus (seperti Hamil/Menyusui bila ada)
             { label: 'Diastolik (DIA)', valueText: '73 mmHg', percent: 38, zone: 'OPTIMAL', refRange: 'Optimal: 60 – 79 mmHg' },
             { label: 'Denyut Nadi', valueText: '76 bpm', percent: 36, zone: 'OPTIMAL', refRange: 'Normal: 60 – 100 bpm' }
           ],
-          explanation: 'Tekanan darah 113/73 mmHg dengan denyut nadi 76 kali/menit menunjukkan fungsi jantung dan sirkulasi darah yang sangat baik serta optimal.',
+          explanation: '• Tekanan Sistolik (113 mmHg) & Diastolik (73 mmHg): Berada pada kategori optimal (<120/80 mmHg). Angka ini menunjukkan jantung mampu memompa darah dengan efisien tanpa tekanan berlebih pada dinding arteri.\n\n• Denyut Nadi (76 bpm): Irama jantung saat istirahat berada tepat di tengah rentang normal (60–100 kali/menit), selaras dengan tekanan darah yang stabil.',
           advice: ['Pertahankan pola hidup aktif dan asupan garam seimbang.', 'Catat pemeriksaan berkala setiap pekan untuk memantau konsistensi.']
         },
         glucose_border: {
@@ -1675,7 +1750,7 @@ Perhatikan usia, jenis kelamin, kondisi khusus (seperti Hamil/Menyusui bila ada)
           gauges: [
             { label: 'Glukosa Puasa', valueText: '114 mg/dL', percent: 55, zone: 'PERBATASAN', refRange: 'Normal Puasa: 70 – 99 mg/dL' }
           ],
-          explanation: 'Gula darah puasa 114 mg/dL berada di zona perbatasan (100–125 mg/dL). Kondisi ini masih sangat bisa diperbaiki melalui pengaturan pola makan dan olahraga rutin.',
+          explanation: '• Glukosa Darah Puasa (114 mg/dL): Berada di zona perbatasan atau prediabetes (100–125 mg/dL), sedikit di atas batas normal (<100 mg/dL).\n\n• Makna Klinis: Tubuh mulai menunjukkan penurunan sensitivitas insulin ringan saat berpuasa, namun kondisi ini belum termasuk diabetes dan masih sangat dapat dikembalikan ke angka normal melalui pengaturan pola makan serta olahraga rutin.',
           advice: ['Kurangi minuman manis, tepung olahan, dan porsi nasi berlebihan.', 'Lakukan olahraga aerobik ringan seperti jalan cepat 150 menit per minggu.']
         },
         lipid_high: {
@@ -1687,7 +1762,7 @@ Perhatikan usia, jenis kelamin, kondisi khusus (seperti Hamil/Menyusui bila ada)
             { label: 'Kolesterol Total', valueText: '242 mg/dL', percent: 76, zone: 'TINGGI', refRange: 'Ideal: < 200 mg/dL' },
             { label: 'Asam Urat', valueText: '7.8 mg/dL', percent: 72, zone: 'TINGGI', refRange: 'Normal: ≤ 7.0 mg/dL' }
           ],
-          explanation: 'Kadar kolesterol total (242 mg/dL) dan asam urat (7.8 mg/dL) berada di atas batas normal sehingga berisiko memicu plak pembuluh darah maupun nyeri sendi.',
+          explanation: '• Kolesterol Total (242 mg/dL): Berada di kategori tinggi (≥240 mg/dL), yang meningkatkan risiko penumpukan plak lemak pada pembuluh darah bila dibiarkan terus-menerus.\n\n• Asam Urat (7.8 mg/dL): Melampaui batas normal harian sehingga berpotensi memicu pembengkakan atau nyeri sendi mendadak (gout) serta membebani fungsi penyaringan ginjal.',
           advice: ['Hindari jeroan, santan kental, gorengan, makanan laut tinggi purin, dan minuman manis.', 'Perbanyak air putih dan konsultasikan hasil laboratorium ini ke dokter.']
         }
       };
@@ -1942,7 +2017,7 @@ Perhatikan usia, jenis kelamin, kondisi khusus (seperti Hamil/Menyusui bila ada)
         `Profil      : ${r.profile}`,
         `Waktu       : ${r.timestamp}`,
         '',
-        '📝 DESKRIPSI SINGKAT:',
+        '📝 KESIMPULAN:',
         r.explanation,
         '',
         '💡 SARAN TINDAK LANJUT:',
