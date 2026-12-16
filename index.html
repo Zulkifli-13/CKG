@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SehatCek AI V.2.3 — Analisis Hasil Tes Kesehatan</title>
+  <title>SehatCek AI V.2.4 — Analisis Hasil Tes Kesehatan</title>
   <!-- Metadata PWA & Tampilan Layar Penuh Mobile -->
   <meta name="theme-color" content="#0D9488" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -100,7 +100,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-base font-extrabold text-slate-900 tracking-tight leading-none truncate">SehatCek AI</h1>
-              <span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80 text-[9px] font-extrabold tracking-wide shrink-0">V.2.3</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80 text-[9px] font-extrabold tracking-wide shrink-0">V.2.4</span>
             </div>
             <p class="text-[11px] text-slate-500 font-medium truncate mt-0.5">Asisten Analisis Hasil Tes Kesehatan</p>
           </div>
@@ -386,6 +386,12 @@
                 <span id="reportSourceTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
                   Scan AI
                 </span>
+                <span id="reportBodyTypeTag" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800">
+                  🧍 Tipe Tubuh
+                </span>
+                <span id="reportHealthScoreTag" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">
+                  ⭐ Skor: --/100
+                </span>
               </div>
               <h3 id="reportTitleText" class="text-base font-extrabold text-slate-900 mt-2 leading-snug">
                 Hasil Pemeriksaan
@@ -396,6 +402,63 @@
 
           <!-- Clinical Spectrum Gauge List -->
           <div id="spectrumGaugesContainer" class="space-y-3"></div>
+
+          <!-- Kartu Wawasan Komposisi Tubuh Lanjutan (Target Berat/Lemak/Otot, Hidrasi, Kalori BMR & Segmentasi) -->
+          <div id="bodyInsightsBox" class="hidden space-y-2.5">
+            <!-- 1. Target Manajemen Berat Badan -->
+            <div id="bodyTargetCard" class="hidden p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-indigo-950 uppercase tracking-wider flex items-center gap-1">
+                  <span>🎯</span> Target Manajemen Berat Badan
+                </span>
+                <span id="targetIdealWeightBadge" class="text-[10px] font-extrabold text-indigo-700 bg-white px-2 py-0.5 rounded-full border border-indigo-100">Ideal: -- kg</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white/90 rounded-xl p-2 border border-indigo-100">
+                  <span class="block text-[9px] font-bold text-slate-400 uppercase">Kontrol Berat</span>
+                  <span id="targetWeightCtrlVal" class="text-xs font-black text-slate-800">-- kg</span>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2 border border-indigo-100">
+                  <span class="block text-[9px] font-bold text-slate-400 uppercase">Kontrol Lemak</span>
+                  <span id="targetFatCtrlVal" class="text-xs font-black text-rose-600">-- kg</span>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2 border border-indigo-100">
+                  <span class="block text-[9px] font-bold text-slate-400 uppercase">Kontrol Otot</span>
+                  <span id="targetMuscleCtrlVal" class="text-xs font-black text-emerald-600">-- kg</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Hidrasi, Protein & Kebutuhan Kalori Harian (BMR) -->
+            <div id="bodyCellularCard" class="hidden p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200/80 space-y-2">
+              <span class="text-[10px] font-extrabold text-sky-950 uppercase tracking-wider flex items-center gap-1">
+                <span>💧</span> Hidrasi, Protein &amp; Kalori Harian
+              </span>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white/90 rounded-xl p-2 border border-sky-100">
+                  <span class="block text-[9px] font-bold text-slate-400 uppercase">Air Tubuh</span>
+                  <span id="cellularWaterVal" class="text-xs font-black text-sky-800">-- %</span>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2 border border-sky-100">
+                  <span class="block text-[9px] font-bold text-slate-400 uppercase">Protein</span>
+                  <span id="cellularProteinVal" class="text-xs font-black text-slate-800">-- %</span>
+                </div>
+                <div class="bg-white/90 rounded-xl p-2 border border-sky-100">
+                  <span class="block text-[9px] font-bold text-slate-400 uppercase">Target Kalori</span>
+                  <span id="cellularCalorieVal" class="text-xs font-black text-teal-700">-- kkal</span>
+                </div>
+              </div>
+              <p id="cellularHydrationNote" class="hidden text-[10px] text-sky-900 bg-white/80 px-2.5 py-1.5 rounded-xl border border-sky-100 leading-relaxed"></p>
+            </div>
+
+            <!-- 3. Segmentasi Lemak & Keseimbangan Otot -->
+            <div id="bodySegmentalCard" class="hidden p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-1.5">
+              <span class="text-[10px] font-extrabold text-amber-950 uppercase tracking-wider flex items-center gap-1">
+                <span>🧍</span> Segmentasi Lemak &amp; Keseimbangan Otot
+              </span>
+              <p id="segmentalSummaryText" class="text-xs text-slate-800 leading-relaxed"></p>
+            </div>
+          </div>
 
           <!-- Kesimpulan -->
           <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
@@ -611,6 +674,16 @@
                 <div>
                   <label for="inputBmrVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">BMR (kkal)</label>
                   <input type="number" id="inputBmrVal" inputmode="numeric" placeholder="kkal" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <div>
+                  <label for="inputWaterVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Air Tubuh (%)</label>
+                  <input type="number" id="inputWaterVal" step="0.1" inputmode="decimal" placeholder="%" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label for="inputProteinVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Protein (%)</label>
+                  <input type="number" id="inputProteinVal" step="0.1" inputmode="decimal" placeholder="%" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
                 </div>
               </div>
             </div>
@@ -1232,6 +1305,7 @@
         'inputGlucoseVal', 'inputCholVal', 'inputUricVal',
         'inputWeightVal', 'inputBmiVal', 'inputBodyFatVal',
         'inputMuscleVal', 'inputVisceralVal', 'inputBmrVal',
+        'inputWaterVal', 'inputProteinVal',
         'photoNoteInput'
       ].forEach((id) => {
         const el = document.getElementById(id);
@@ -1375,17 +1449,19 @@
       const muscle = Number(document.getElementById('inputMuscleVal')?.value) || null;
       const visceralFat = Number(document.getElementById('inputVisceralVal')?.value) || null;
       const bmr = Number(document.getElementById('inputBmrVal')?.value) || null;
+      const bodyWater = Number(document.getElementById('inputWaterVal')?.value) || null;
+      const protein = Number(document.getElementById('inputProteinVal')?.value) || null;
 
       const note = (document.getElementById('photoNoteInput')?.value || '').trim();
 
       const hasManualNumbers = Boolean(
         sys || dia || pulse || glucose || cholesterol || uricAcid ||
-        weight || bmi || bodyFat || muscle || visceralFat || bmr
+        weight || bmi || bodyFat || muscle || visceralFat || bmr || bodyWater || protein
       );
       return {
         sys, dia, pulse,
         glucose, glucoseTiming, cholesterol, uricAcid,
-        weight, bmi, bodyFat, muscle, visceralFat, bmr,
+        weight, bmi, bodyFat, muscle, visceralFat, bmr, bodyWater, protein,
         note, hasManualNumbers
       };
     }
@@ -1448,12 +1524,14 @@
       if (manual.muscle) manualSummaryLines.push(`- Massa Otot: ${manual.muscle}%`);
       if (manual.visceralFat) manualSummaryLines.push(`- Lemak Visceral: ${manual.visceralFat}`);
       if (manual.bmr) manualSummaryLines.push(`- BMR: ${manual.bmr} kkal`);
+      if (manual.bodyWater) manualSummaryLines.push(`- Air dalam Tubuh: ${manual.bodyWater}%`);
+      if (manual.protein) manualSummaryLines.push(`- Protein: ${manual.protein}%`);
 
       const systemPrompt = `Kamu adalah Asisten Edukasi Kesehatan Klinis yang ramah, empatik, dan akurat. Tugasmu menganalisis SEMUA hasil tes kesehatan pengguna sekaligus dalam satu sesi terpadu dari 3 jenis perangkat utama:
 1. Tensimeter (Tekanan Darah & Nadi)
 2. Alat Cek Darah 3-in-1 (Gula Darah, Kolesterol Total, Asam Urat)
-3. Timbangan Digital Body Fat / Komposisi Tubuh (Berat Badan, BMI, Lemak Tubuh %, Lemak Subkutan, Lemak Visceral, Otot %, Otot Tengkorak %, Air dalam Tubuh %, Protein %, BMR, SMI) — baik dari foto/screenshot laporan aplikasi timbangan maupun angka manual.
-Analisis juga keterkaitan metabolik antar-alat tersebut (misalnya hubungan lemak tubuh/visceral dengan kolesterol, gula darah, dan tekanan darah) berdasarkan profil klinis pengguna.
+3. Timbangan Digital Body Fat / Komposisi Tubuh (Berat Badan, BMI, Lemak Tubuh %, Lemak Subkutan, Lemak Visceral, Otot %, Otot Tengkorak %, Air dalam Tubuh %, Protein %, BMR, SMI, Manajemen Berat Badan, Tipe Bentuk Tubuh, Skor Kesehatan, dan Analisis Lemak Segmental/Keseimbangan Otot) — baik dari foto/screenshot laporan aplikasi timbangan maupun angka manual.
+Analisis juga keterkaitan metabolik antar-alat tersebut (misalnya hubungan lemak tubuh/visceral, air tubuh rendah, dan massa otot terhadap kolesterol, gula darah, asam urat, dan tekanan darah) berdasarkan profil klinis pengguna.
 Selalu balas HANYA dalam format JSON valid dengan struktur persis berikut:
 {
   "title": "Judul ringkas pemeriksaan terpadu (misal: Cek Terpadu: Tensi, Darah & Komposisi Tubuh)",
@@ -1472,18 +1550,31 @@ Selalu balas HANYA dalam format JSON valid dengan struktur persis berikut:
     "bodyFat": number_atau_null,
     "muscle": number_atau_null,
     "visceralFat": number_atau_null,
-    "bmr": number_atau_null
+    "bmr": number_atau_null,
+    "bodyWater": number_atau_null,
+    "protein": number_atau_null
+  },
+  "bodyInsights": {
+    "bodyType": "Tipe bentuk tubuh dari laporan atau estimasi (misal: Agak gendut, Obesitas samar, Standar, Kuat, Berotot) atau null jika tidak cek body fat",
+    "healthScore": number_0_sampai_100_atau_null,
+    "idealWeight": "58.4 kg atau null",
+    "weightControl": "-11.8 kg atau null",
+    "fatControl": "-14.0 kg atau null",
+    "muscleControl": "+2.2 kg atau null",
+    "dailyCalorieTarget": "1.650 kkal/hari atau null (dihitung dari BMR & target kontrol lemak/otot)",
+    "hydrationAlert": "Peringatan singkat bila air tubuh rendah dan pengaruhnya ke kekentalan darah/asam urat/tensi, atau null",
+    "segmentalNote": "Ringkasan area penumpukan lemak dominan (misal: batang tubuh/perut) & area otot yang perlu dilatih (misal: otot kaki/rangka), atau null"
   },
   "gauges": [
     {
-      "label": "Nama parameter (misal: Sistolik / SYS, Gula Darah Puasa, Kolesterol Total, BMI, Lemak Tubuh %, Massa Otot %, Lemak Visceral)",
+      "label": "Nama parameter (misal: Sistolik / SYS, Gula Darah Puasa, Kolesterol Total, BMI, Lemak Tubuh %, Massa Otot %, Air Tubuh %)",
       "valueText": "32.4 %",
       "percent": 0-100,
       "zone": "OPTIMAL" | "PERBATASAN" | "TINGGI",
       "refRange": "Normal: 10.0 – 20.0 %"
     }
   ],
-  "explanation": "Kesimpulan komprehensif dan informatif dalam beberapa poin terstruktur yang menjelaskan: (1) arti klinis dari setiap parameter alat yang diperiksa, (2) keterkaitan metabolik antar-alat (misalnya komposisi lemak/otot terhadap profil darah & tensi), serta (3) penyesuaian berdasarkan usia, jenis kelamin/kondisi kehamilan-menyusui, dan riwayat penyakit pengguna.",
+  "explanation": "Kesimpulan komprehensif dan informatif dalam beberapa poin terstruktur yang menjelaskan: (1) arti klinis dari setiap parameter alat yang diperiksa, (2) keterkaitan metabolik antar-alat (misalnya komposisi lemak/otot, hidrasi air tubuh & BMR terhadap profil darah & tensi), serta (3) penyesuaian berdasarkan usia, jenis kelamin/kondisi kehamilan-menyusui, dan riwayat penyakit pengguna.",
   "advice": ["Saran praktis terpadu 1", "Saran praktis terpadu 2", "Saran praktis terpadu 3"]
 }`;
 
@@ -1496,8 +1587,9 @@ ${manual.note ? `Catatan/keluhan pengguna: "${manual.note}".` : ''}
 
 Instruksi penting:
 1. Gabungkan seluruh temuan dari foto dan angka manual menjadi SATU laporan terpadu tanpa duplikasi parameter yang sama.
-2. Buat item pada array "gauges" untuk setiap parameter yang terdeteksi (Sistolik, Diastolik, Nadi, Gula Darah, Kolesterol, Asam Urat, atau parameter lab lain di foto).
-3. Isi objek "metrics" dengan angka utama yang terdeteksi agar dashboard tanda vital ter-update otomatis.`
+2. Jika ada data komposisi tubuh (baik dari foto laporan timbangan digital maupun input manual), lengkapi objek "bodyInsights" berisi tipe tubuh, skor kesehatan, target manajemen berat badan (berat ideal, kontrol berat, kontrol lemak, kontrol otot), target kalori harian berbasis BMR, peringatan hidrasi air tubuh, serta catatan lemak segmental & keseimbangan otot.
+3. Buat item pada array "gauges" untuk setiap parameter utama yang terdeteksi.
+4. Isi objek "metrics" dengan angka utama yang terdeteksi agar dashboard tanda vital ter-update otomatis.`
         }
       ];
 
@@ -1578,6 +1670,7 @@ Instruksi penting:
         statusLevel: (resultJson.statusLevel || 'OPTIMAL').toUpperCase(),
         statusLabel: resultJson.statusLabel || 'Teranalisis',
         metrics: resultJson.metrics || {},
+        bodyInsights: resultJson.bodyInsights || null,
         gauges: Array.isArray(resultJson.gauges) ? resultJson.gauges : [],
         explanation: resultJson.explanation || 'Seluruh hasil pemeriksaan berhasil dianalisis.',
         advice: Array.isArray(resultJson.advice) ? resultJson.advice : ['Jaga pola hidup sehat dan pantau kesehatan secara berkala.']
@@ -1764,7 +1857,8 @@ Instruksi penting:
       }
 
       // 5. Timbangan Digital Body Fat (Komposisi Tubuh)
-      const hasBodyComp = Boolean(manual.weight || manual.bmi || manual.bodyFat || manual.muscle || manual.visceralFat || manual.bmr);
+      let computedBodyInsights = null;
+      const hasBodyComp = Boolean(manual.weight || manual.bmi || manual.bodyFat || manual.muscle || manual.visceralFat || manual.bmr || manual.bodyWater || manual.protein);
       if (hasBodyComp) {
         titleParts.push('Komposisi Tubuh');
         const bodyDetails = [];
@@ -1841,9 +1935,92 @@ Instruksi penting:
           });
         }
 
+        if (manual.bodyWater) {
+          const minWater = profileState.gender === 'Perempuan' ? 49.0 : 54.0;
+          const maxWater = profileState.gender === 'Perempuan' ? 64.0 : 68.6;
+          const wZone = manual.bodyWater < minWater ? 'PERBATASAN' : 'OPTIMAL';
+          if (wZone === 'PERBATASAN') escalateStatus('PERBATASAN', 'Perbatasan');
+          bodyDetails.push(`Air Tubuh ${manual.bodyWater}% (standar ${minWater}–${maxWater}%)`);
+          gauges.push({
+            label: 'Air dalam Tubuh (%)',
+            valueText: `${manual.bodyWater} %`,
+            percent: clampPct(manual.bodyWater, 38, 75),
+            zone: wZone,
+            refRange: `Standar ${profileState.gender}: ${minWater} – ${maxWater}%`
+          });
+        }
+
+        if (manual.protein) {
+          const minProt = profileState.gender === 'Perempuan' ? 13.0 : 14.0;
+          const pZone = manual.protein < minProt ? 'PERBATASAN' : 'OPTIMAL';
+          if (pZone === 'PERBATASAN') escalateStatus('PERBATASAN', 'Perbatasan');
+          bodyDetails.push(`Protein ${manual.protein}% (standar ≥${minProt}%)`);
+        }
+
         if (manual.bmr) {
           bodyDetails.push(`BMR ${manual.bmr} kkal/hari`);
         }
+
+        // Estimasi kartu Target & Wawasan Komposisi Tubuh dari angka manual
+        const targetFatPct = profileState.gender === 'Perempuan' ? 23.0 : 15.0;
+        const targetMusclePct = profileState.gender === 'Perempuan' ? 65.0 : 72.0;
+        let idealWeightStr = null;
+        let weightCtrlStr = null;
+        let fatCtrlStr = null;
+        let muscleCtrlStr = null;
+
+        if (manual.weight && manual.bmi) {
+          const heightM = Math.sqrt(manual.weight / manual.bmi);
+          const idealW = Number((22.0 * heightM * heightM).toFixed(1));
+          const diffW = Number((idealW - manual.weight).toFixed(1));
+          idealWeightStr = `${idealW} kg`;
+          weightCtrlStr = `${diffW >= 0 ? '+' : ''}${diffW} kg`;
+        }
+        if (manual.weight && manual.bodyFat) {
+          const currentFatKg = (manual.weight * manual.bodyFat) / 100;
+          const targetFatKg = (manual.weight * targetFatPct) / 100;
+          const diffFat = Number((targetFatKg - currentFatKg).toFixed(1));
+          fatCtrlStr = `${diffFat >= 0 ? '+' : ''}${diffFat} kg`;
+        }
+        if (manual.weight && manual.muscle) {
+          const currentMuscleKg = (manual.weight * manual.muscle) / 100;
+          const targetMuscleKg = (manual.weight * targetMusclePct) / 100;
+          const diffMuscle = Number((targetMuscleKg - currentMuscleKg).toFixed(1));
+          muscleCtrlStr = `${diffMuscle >= 0 ? '+' : ''}${diffMuscle} kg`;
+        }
+
+        let bodyTypeLabel = 'Standar';
+        if (manual.bmi && manual.bodyFat) {
+          const highFat = manual.bodyFat > (profileState.gender === 'Perempuan' ? 28 : 20);
+          if (manual.bmi < 25 && highFat) bodyTypeLabel = 'Obesitas Samar (Skinny Fat)';
+          else if (manual.bmi >= 25 && manual.bmi < 28 && highFat) bodyTypeLabel = 'Agak Gendut';
+          else if (manual.bmi >= 28) bodyTypeLabel = 'Obesitas';
+          else if (manual.bmi < 18.5) bodyTypeLabel = 'Agak Kurus';
+          else if (!highFat && manual.muscle && manual.muscle >= targetMusclePct) bodyTypeLabel = 'Berotot / Aktif';
+        }
+
+        const minWaterStd = profileState.gender === 'Perempuan' ? 49.0 : 54.0;
+        const hydrationAlert = (manual.bodyWater && manual.bodyWater < minWaterStd)
+          ? `Kadar air tubuh (${manual.bodyWater}%) di bawah standar (${minWaterStd}%). Kekurangan cairan membuat darah lebih pekat dan dapat memengaruhi pembacaan tekanan darah maupun asam urat.`
+          : null;
+
+        const dailyCalorieTarget = manual.bmr
+          ? `${Math.round(manual.bmr * 1.25).toLocaleString('id-ID')} kkal/hari`
+          : null;
+
+        computedBodyInsights = {
+          bodyType: bodyTypeLabel,
+          healthScore: null,
+          idealWeight: idealWeightStr,
+          weightControl: weightCtrlStr,
+          fatControl: fatCtrlStr,
+          muscleControl: muscleCtrlStr,
+          dailyCalorieTarget,
+          hydrationAlert,
+          segmentalNote: (manual.bodyFat && manual.bodyFat > 25)
+            ? 'Persentase lemak berada di atas standar; fokuskan pengurangan lemak area batang tubuh/perut serta latihan penguatan otot tungkai & inti.'
+            : null
+        };
 
         summaryParts.push(`• Komposisi Tubuh (Body Fat Scale): Tercatat ${bodyDetails.join(', ')}. Kadar lemak tubuh dan lemak visceral yang tinggi dapat memengaruhi sensitivitas insulin serta profil kolesterol darah, sehingga peningkatan massa otot melalui latihan beban ringan dan asupan protein cukup sangat dianjurkan.`);
         if (overallLevel !== 'OPTIMAL') {
@@ -1881,8 +2058,11 @@ Instruksi penting:
           bodyFat: manual.bodyFat,
           muscle: manual.muscle,
           visceralFat: manual.visceralFat,
-          bmr: manual.bmr
+          bmr: manual.bmr,
+          bodyWater: manual.bodyWater,
+          protein: manual.protein
         },
+        bodyInsights: computedBodyInsights,
         gauges,
         explanation: summaryParts.join('\n\n'),
         advice: Array.from(adviceSet)
@@ -1902,7 +2082,18 @@ Instruksi penting:
           metrics: {
             sys: 113, dia: 73, pulse: 76,
             glucose: 94, glucoseTiming: 'Puasa', cholesterol: 192, uricAcid: 5.8,
-            weight: 70.2, bmi: 26.4, bodyFat: 32.4, muscle: 62.9, visceralFat: 9, bmr: 1395
+            weight: 70.2, bmi: 26.4, bodyFat: 32.4, muscle: 62.9, visceralFat: 9, bmr: 1395, bodyWater: 49.6, protein: 13.4
+          },
+          bodyInsights: {
+            bodyType: 'Agak Gendut',
+            healthScore: 64,
+            idealWeight: '58.4 kg',
+            weightControl: '-11.8 kg',
+            fatControl: '-14.0 kg',
+            muscleControl: '+2.2 kg',
+            dailyCalorieTarget: '1.750 kkal/hari',
+            hydrationAlert: 'Air dalam tubuh terdeteksi rendah (49.6% vs normal 54.1–68.6%). Kurang cairan dapat membuat darah lebih kental dan memengaruhi pembacaan asam urat maupun tensi.',
+            segmentalNote: 'Penumpukan lemak dominan pada batang tubuh/perut (321.6% dari standar) & tungkai, sedangkan otot kaki kiri-kanan (84.8% & 86.0%) sedikit di bawah rentang optimal (90–110%).'
           },
           gauges: [
             { label: 'Tekanan Darah (SYS/DIA)', valueText: '113/73 mmHg', percent: 37, zone: 'OPTIMAL', refRange: 'Optimal: < 120/80 mmHg' },
@@ -1912,30 +2103,41 @@ Instruksi penting:
             { label: 'Lemak Tubuh (%)', valueText: '32.4 %', percent: 76, zone: 'TINGGI', refRange: 'Standar Pria: 10.0 – 20.0%' },
             { label: 'Massa Otot (%)', valueText: '62.9 %', percent: 34, zone: 'PERBATASAN', refRange: 'Standar Pria: 70.2 – 86.0%' }
           ],
-          explanation: '• Tekanan Darah (113/73 mmHg, Nadi 76 bpm) & Cek Darah 3-in-1 (Gula 94, Kolesterol 192, Asam Urat 5.8 mg/dL): Seluruh parameter hemodinamik dan profil darah saat ini berada dalam rentang optimal/normal.\n\n• Komposisi Tubuh / Body Fat (BB 70.2 kg, BMI 26.4, Lemak Tubuh 32.4%, Otot 62.9%, Visceral Level 9): Persentase lemak tubuh tergolong berlebih dan massa otot berada di bawah rentang standar (70.2–86.0%) dengan BMR 1.395 kkal.\n\n• Keterkaitan Metabolik: Meskipun hasil cek darah dan tensi saat ini masih bagus, rasio lemak tubuh yang tinggi disertai massa otot yang rendah dapat menurunkan laju metabolisme basal dan meningkatkan risiko kenaikan gula darah maupun kolesterol di kemudian hari jika tidak dikoreksi.',
+          explanation: '• Tekanan Darah (113/73 mmHg, Nadi 76 bpm) & Cek Darah 3-in-1 (Gula 94, Kolesterol 192, Asam Urat 5.8 mg/dL): Seluruh parameter hemodinamik dan profil darah saat ini berada dalam rentang optimal/normal.\n\n• Komposisi Tubuh / Body Fat (BB 70.2 kg, BMI 26.4, Lemak Tubuh 32.4%, Otot 62.9%, Air Tubuh 49.6%, Protein 13.4%): Persentase lemak tubuh berlebih dengan penumpukan dominan pada area batang tubuh, sementara massa otot, protein, dan hidrasi sel masih di bawah rentang standar sehingga BMR berada di 1.395 kkal.\n\n• Keterkaitan Metabolik: Meskipun hasil cek darah dan tensi saat ini masih bagus, lemak sentral yang tinggi disertai massa otot dan hidrasi yang rendah dapat memperlambat metabolisme dan meningkatkan risiko kenaikan gula darah maupun kolesterol di kemudian hari.',
           advice: [
-            'Fokus pada defisit kalori bertahap serta tingkatkan asupan protein harian (telur, ikan, dada ayam, tempe) untuk menaikkan massa otot.',
-            'Kombinasikan latihan kekuatan otot (resistance training) 3x seminggu dengan jalan cepat 30 menit untuk memangkas lemak tubuh.',
-            'Pertahankan pola makan rendah gula dan garam agar tensi serta profil darah tetap optimal.'
+            'Targetkan penurunan lemak bertahap (-14.0 kg) dan kenaikan otot (+2.2 kg) dengan asupan kalori ±1.750 kkal/hari tinggi protein.',
+            'Tingkatkan konsumsi air putih minimal 2–2.5 liter/hari untuk menormalkan kadar air tubuh (49.6% → >54%) dan membantu ginjal membuang asam urat.',
+            'Lakukan latihan kekuatan otot tubuh bagian bawah (squat, lunges, jalan menanjak) 3x seminggu untuk menyeimbangkan otot kaki dan menaikkan BMR.'
           ]
         },
         body_comp: {
           title: 'Laporan Komposisi Tubuh (Body Fat Scale)',
           statusLevel: 'TINGGI',
           statusLabel: 'Lemak Berlebih',
-          metrics: { weight: 70.2, bmi: 26.4, bodyFat: 32.4, muscle: 62.9, visceralFat: 9, bmr: 1395 },
+          metrics: { weight: 70.2, bmi: 26.4, bodyFat: 32.4, muscle: 62.9, visceralFat: 9, bmr: 1395, bodyWater: 49.6, protein: 13.4 },
+          bodyInsights: {
+            bodyType: 'Agak Gendut',
+            healthScore: 64,
+            idealWeight: '58.4 kg',
+            weightControl: '-11.8 kg',
+            fatControl: '-14.0 kg',
+            muscleControl: '+2.2 kg',
+            dailyCalorieTarget: '1.750 kkal/hari',
+            hydrationAlert: 'Air dalam tubuh terdeteksi rendah (49.6% vs normal 54.1–68.6%). Kurang cairan dapat memperlambat metabolisme lemak dan membuat darah lebih pekat.',
+            segmentalNote: 'Lemak segmental tertinggi berada pada area batang tubuh (321.6%), sedangkan keseimbangan otot tungkai kiri (84.8%) dan kanan (86.0%) perlu ditingkatkan.'
+          },
           gauges: [
             { label: 'Berat Badan (kg)', valueText: '70.2 kg', percent: 62, zone: 'PERBATASAN', refRange: 'Standar: 49.7 – 67.2 kg' },
             { label: 'BMI (Indeks Massa Tubuh)', valueText: '26.4 kg/m²', percent: 58, zone: 'PERBATASAN', refRange: 'Normal: 18.5 – 24.9' },
             { label: 'Lemak Tubuh (%)', valueText: '32.4 %', percent: 76, zone: 'TINGGI', refRange: 'Standar: 10.0 – 20.0%' },
             { label: 'Massa Otot (%)', valueText: '62.9 %', percent: 34, zone: 'PERBATASAN', refRange: 'Standar: 70.2 – 86.0%' },
-            { label: 'Indeks Lemak Visceral', valueText: 'Level 9', percent: 45, zone: 'OPTIMAL', refRange: 'Aman: 1 – 9' }
+            { label: 'Air dalam Tubuh (%)', valueText: '49.6 %', percent: 35, zone: 'PERBATASAN', refRange: 'Standar: 54.1 – 68.6%' }
           ],
-          explanation: '• Status Berat & Lemak Tubuh: Berat badan 70.2 kg (BMI 26.4) dengan persentase lemak tubuh 32.4% (massa lemak 22.7 kg) menunjukkan kelebihan cadangan lemak tubuh di atas batas ideal 20.0%.\n\n• Massa Otot & Metabolisme: Persentase otot 62.9% (otot rangka 37.7%) dan kadar air tubuh 49.6% masih di bawah standar ideal, sehingga BMR berada di 1.395 kkal/hari.\n\n• Lemak Visceral (Level 9): Masih berada di batas atas zona aman (1–9), sehingga sangat tepat jika mulai dikendalikan sekarang.',
+          explanation: '• Status Berat & Lemak Tubuh: Berat badan 70.2 kg (BMI 26.4) dengan persentase lemak tubuh 32.4% (massa lemak 22.7 kg) menunjukkan kelebihan cadangan lemak tubuh di atas batas ideal 20.0%.\n\n• Massa Otot, Protein & Hidrasi: Persentase otot 62.9% (otot rangka 37.7%), protein 13.4%, dan kadar air tubuh 49.6% masih di bawah standar ideal, sehingga BMR berada di 1.395 kkal/hari.\n\n• Lemak Visceral (Level 9): Masih berada di batas atas zona aman (1–9), sehingga sangat tepat jika mulai dikendalikan sekarang.',
           advice: [
-            'Targetkan penurunan lemak bertahap sekitar 0.5 kg per minggu melalui pengurangan gorengan dan minuman manis.',
+            'Targetkan penurunan lemak bertahap sekitar 0.5 kg per minggu dengan batas kalori harian ±1.750 kkal dan cukup protein.',
             'Perbanyak minum air putih (minimal 2–2.5 liter/hari) untuk memperbaiki hidrasi sel dan kadar air tubuh.',
-            'Lakukan latihan beban/kalistenik rutin agar massa otot meningkat dan BMR ikut naik.'
+            'Lakukan latihan beban/kalistenik fokus kaki & inti 3x seminggu agar massa otot naik +2.2 kg dan BMR ikut meningkat.'
           ]
         },
         mcu_combo: {
@@ -2201,6 +2403,8 @@ Instruksi penting:
       const card = document.getElementById('activeReportCard');
       const pill = document.getElementById('reportStatusPill');
       const srcTag = document.getElementById('reportSourceTag');
+      const bodyTypeTag = document.getElementById('reportBodyTypeTag');
+      const healthScoreTag = document.getElementById('reportHealthScoreTag');
       const titleEl = document.getElementById('reportTitleText');
       const metaEl = document.getElementById('reportMetaSub');
       const gaugesEl = document.getElementById('spectrumGaugesContainer');
@@ -2213,6 +2417,24 @@ Instruksi penting:
       if (metaEl) metaEl.textContent = `${rec.profile} • ${rec.timestamp}`;
       if (srcTag) srcTag.textContent = rec.source || 'Analisis';
       if (expEl) expEl.textContent = rec.explanation;
+
+      const bi = rec.bodyInsights || null;
+      if (bodyTypeTag) {
+        if (bi && bi.bodyType) {
+          bodyTypeTag.textContent = `🧍 ${bi.bodyType}`;
+          bodyTypeTag.classList.remove('hidden');
+        } else {
+          bodyTypeTag.classList.add('hidden');
+        }
+      }
+      if (healthScoreTag) {
+        if (bi && bi.healthScore !== null && bi.healthScore !== undefined) {
+          healthScoreTag.textContent = `⭐ Skor: ${bi.healthScore}/100`;
+          healthScoreTag.classList.remove('hidden');
+        } else {
+          healthScoreTag.classList.add('hidden');
+        }
+      }
 
       if (pill && card) {
         if (rec.statusLevel === 'TINGGI') {
@@ -2253,6 +2475,77 @@ Instruksi penting:
           `;
           gaugesEl.appendChild(row);
         });
+      }
+
+      // Render Kartu Wawasan Komposisi Tubuh Lanjutan (jika ada)
+      const bodyInsightsBox = document.getElementById('bodyInsightsBox');
+      const targetCard = document.getElementById('bodyTargetCard');
+      const cellularCard = document.getElementById('bodyCellularCard');
+      const segmentalCard = document.getElementById('bodySegmentalCard');
+      const m = rec.metrics || {};
+
+      if (bodyInsightsBox) {
+        const hasTargetData = bi && (bi.idealWeight || bi.weightControl || bi.fatControl || bi.muscleControl);
+        const hasCellularData = Boolean(m.bodyWater || m.protein || (bi && (bi.dailyCalorieTarget || bi.hydrationAlert)));
+        const hasSegmentalData = Boolean(bi && bi.segmentalNote);
+
+        if (hasTargetData || hasCellularData || hasSegmentalData) {
+          bodyInsightsBox.classList.remove('hidden');
+
+          if (targetCard) {
+            if (hasTargetData) {
+              targetCard.classList.remove('hidden');
+              const idealBadge = document.getElementById('targetIdealWeightBadge');
+              const wCtrlEl = document.getElementById('targetWeightCtrlVal');
+              const fCtrlEl = document.getElementById('targetFatCtrlVal');
+              const mCtrlEl = document.getElementById('targetMuscleCtrlVal');
+              if (idealBadge) {
+                if (bi.idealWeight) { idealBadge.textContent = `Ideal: ${bi.idealWeight}`; idealBadge.classList.remove('hidden'); }
+                else { idealBadge.classList.add('hidden'); }
+              }
+              if (wCtrlEl) wCtrlEl.textContent = bi.weightControl || '--';
+              if (fCtrlEl) fCtrlEl.textContent = bi.fatControl || '--';
+              if (mCtrlEl) mCtrlEl.textContent = bi.muscleControl || '--';
+            } else {
+              targetCard.classList.add('hidden');
+            }
+          }
+
+          if (cellularCard) {
+            if (hasCellularData) {
+              cellularCard.classList.remove('hidden');
+              const wEl = document.getElementById('cellularWaterVal');
+              const pEl = document.getElementById('cellularProteinVal');
+              const cEl = document.getElementById('cellularCalorieVal');
+              const hNoteEl = document.getElementById('cellularHydrationNote');
+              if (wEl) wEl.textContent = m.bodyWater ? `${m.bodyWater}%` : '-- %';
+              if (pEl) pEl.textContent = m.protein ? `${m.protein}%` : '-- %';
+              if (cEl) cEl.textContent = (bi && bi.dailyCalorieTarget) ? bi.dailyCalorieTarget : (m.bmr ? `${Math.round(m.bmr * 1.25)} kkal` : '-- kkal');
+              if (hNoteEl) {
+                if (bi && bi.hydrationAlert) {
+                  hNoteEl.textContent = `💧 ${bi.hydrationAlert}`;
+                  hNoteEl.classList.remove('hidden');
+                } else {
+                  hNoteEl.classList.add('hidden');
+                }
+              }
+            } else {
+              cellularCard.classList.add('hidden');
+            }
+          }
+
+          if (segmentalCard) {
+            if (hasSegmentalData) {
+              segmentalCard.classList.remove('hidden');
+              const segTextEl = document.getElementById('segmentalSummaryText');
+              if (segTextEl) segTextEl.textContent = bi.segmentalNote;
+            } else {
+              segmentalCard.classList.add('hidden');
+            }
+          }
+        } else {
+          bodyInsightsBox.classList.add('hidden');
+        }
       }
 
       if (advEl) {
