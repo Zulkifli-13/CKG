@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SehatCek AI V.1.0 — Analisis Hasil Tes Kesehatan</title>
+  <title>SehatCek AI V.2.3 — Analisis Hasil Tes Kesehatan</title>
   <!-- Metadata PWA & Tampilan Layar Penuh Mobile -->
   <meta name="theme-color" content="#0D9488" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -100,7 +100,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-base font-extrabold text-slate-900 tracking-tight leading-none truncate">SehatCek AI</h1>
-              <span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80 text-[9px] font-extrabold tracking-wide shrink-0">V.2.2</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80 text-[9px] font-extrabold tracking-wide shrink-0">V.2.3</span>
             </div>
             <p class="text-[11px] text-slate-500 font-medium truncate mt-0.5">Asisten Analisis Hasil Tes Kesehatan</p>
           </div>
@@ -338,67 +338,86 @@
             </div>
             <p id="bentoCholSub" class="hidden text-[10px] text-emerald-800/70 truncate"></p>
           </div>
+
+          <!-- Kartu 5: Komposisi Tubuh / Body Fat Scale (Full 12 Kolom) -->
+          <div onclick="openCheckBottomSheet('check', 'inputWeightVal')" class="col-span-12 bg-gradient-to-r from-indigo-50/80 via-sky-50/70 to-teal-50/70 rounded-3xl p-3.5 border border-indigo-200/70 cursor-pointer hover:border-indigo-300 transition">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs">⚖️</span>
+                <span class="text-[11px] font-extrabold text-indigo-950">Komposisi Tubuh (Body Fat)</span>
+              </div>
+              <span id="bentoBodyBadge" class="hidden px-2 py-0.5 rounded-full bg-white/90 text-indigo-800 text-[9px] font-bold"></span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center bg-white/75 rounded-2xl p-2.5 border border-white">
+              <div>
+                <span class="block text-[9px] font-bold text-slate-400 uppercase">Berat / BMI</span>
+                <span id="bentoWeightBmiVal" class="text-xs font-black text-slate-800">-- kg</span>
+              </div>
+              <div class="border-x border-slate-200/80">
+                <span class="block text-[9px] font-bold text-slate-400 uppercase">Lemak Tubuh</span>
+                <span id="bentoBodyFatVal" class="text-xs font-black text-slate-800">-- %</span>
+              </div>
+              <div>
+                <span class="block text-[9px] font-bold text-slate-400 uppercase">Otot / Visceral</span>
+                <span id="bentoMuscleVisVal" class="text-xs font-black text-slate-800">--</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- ===================================================================== -->
-      <!-- 4. HASIL PEMERIKSAAN AKTIF DENGAN CLINICAL SPECTRUM GAUGE             -->
+      <!-- 4. KARTU HASIL ANALISIS AKTIF & CLINICAL SPECTRUM GAUGE               -->
       <!-- ===================================================================== -->
       <section id="activeReportSection" class="hidden space-y-3">
         <div class="flex items-center justify-between px-0.5">
-          <h2 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-            <span>📋</span> Hasil Analisis Klinis
-          </h2>
-          <button type="button" onclick="closeActiveReport()" class="text-[11px] font-bold text-slate-400 hover:text-slate-700 px-2 py-0.5 rounded-lg">
-            Sembunyikan ✕
-          </button>
+          <h2 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Hasil Analisis Klinis</h2>
+          <button type="button" onclick="closeActiveReport()" class="text-[11px] font-bold text-slate-400 hover:text-slate-700">Tutup ✕</button>
         </div>
 
-        <div id="reportMainCard" class="bg-white rounded-3xl p-5 border-2 border-teal-200 shadow-sm space-y-4">
-          <!-- Header Laporan -->
-          <div class="flex items-start justify-between gap-3">
-            <div class="space-y-1.5 min-w-0">
+        <div id="activeReportCard" class="bg-white rounded-3xl p-5 border-2 border-teal-500/40 shadow-sm space-y-4">
+          <!-- Header Hasil -->
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="reportStatusBadge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800">
-                  ✅ OPTIMAL
+                <span id="reportStatusPill" class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800">
+                  Optimal
                 </span>
-                <span id="reportDiffBadge" class="hidden px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
-                  Stabil dari cek lalu
+                <span id="reportSourceTag" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
+                  Scan AI
                 </span>
               </div>
-              <h3 id="reportTitleText" class="text-base font-extrabold text-slate-900 leading-snug">
+              <h3 id="reportTitleText" class="text-base font-extrabold text-slate-900 mt-2 leading-snug">
                 Hasil Pemeriksaan
               </h3>
-              <p id="reportProfileMeta" class="text-[11px] text-slate-500 font-medium">
-                Dewasa • Laki-laki
-              </p>
+              <p id="reportMetaSub" class="text-[11px] text-slate-400 mt-0.5">Dewasa • Laki-laki</p>
             </div>
           </div>
 
-          <!-- Clinical Spectrum Gauges Container -->
-          <div id="spectrumGaugesList" class="space-y-3"></div>
+          <!-- Clinical Spectrum Gauge List -->
+          <div id="spectrumGaugesContainer" class="space-y-3"></div>
 
           <!-- Kesimpulan -->
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-            <span class="text-[10px] font-extrabold text-teal-700 uppercase tracking-wider block">Kesimpulan</span>
-            <p id="reportExplanationText" class="text-xs text-slate-800 leading-relaxed font-medium whitespace-pre-line"></p>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+            <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">Kesimpulan</span>
+            <p id="reportExplanationText" class="text-xs text-slate-800 leading-relaxed whitespace-pre-line"></p>
           </div>
 
-          <!-- Saran Tindak Lanjut -->
-          <div class="space-y-1.5">
-            <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">Saran Tindak Lanjut</span>
-            <ul id="reportAdviceList" class="space-y-1.5"></ul>
+          <!-- Rekomendasi Langkah Sehat -->
+          <div class="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-200/80 space-y-1.5">
+            <span class="text-[10px] font-extrabold text-teal-800 uppercase tracking-wider flex items-center gap-1">
+              <span>💡</span> Langkah Sehat yang Disarankan
+            </span>
+            <ul id="reportAdviceList" class="space-y-1 text-xs text-teal-950"></ul>
           </div>
 
-          <!-- Tombol Aksi Laporan: ChatAI Tentang Hasil Ini & Salin Ringkasan -->
+          <!-- Aksi Lanjutan: ChatAI & Salin -->
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="button" onclick="openConsultModal()" class="py-2.5 px-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5">
-              <span>💬</span>
-              <span>ChatAI Hasil Ini</span>
+              <span>💬</span><span>ChatAI Hasil Ini</span>
             </button>
-            <button type="button" onclick="copyReportToClipboard()" class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
-              <span>📋</span>
-              <span>Salin Ringkasan</span>
+            <button type="button" onclick="copyActiveReportSummary()" class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              <span>📋</span><span>Salin Ringkasan</span>
             </button>
           </div>
         </div>
@@ -485,7 +504,7 @@
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
                 <span class="text-sm">📷</span>
-                <span class="text-xs font-extrabold text-slate-800">Foto Alat Medis / Lab</span>
+                <span class="text-xs font-extrabold text-slate-800">Foto Alat / Screenshot Body Fat</span>
               </div>
               <span id="photoCounterBadge" class="text-[10px] font-bold text-teal-700 bg-white px-2 py-0.5 rounded-full border border-teal-100">Opsional • Maks 4 foto</span>
             </div>
@@ -563,6 +582,42 @@
               </div>
             </div>
 
+            <!-- Grup 4: Timbangan Digital Body Fat (Komposisi Tubuh) -->
+            <div class="p-3 rounded-2xl bg-indigo-50/40 border border-indigo-200/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold text-indigo-950 uppercase tracking-wider block">⚖️ Timbangan Digital Body Fat</span>
+                <span class="text-[9px] font-semibold text-indigo-700">Bisa juga via screenshot</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label for="inputWeightVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Berat (kg)</label>
+                  <input type="number" id="inputWeightVal" step="0.1" inputmode="decimal" placeholder="kg" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label for="inputBmiVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">BMI</label>
+                  <input type="number" id="inputBmiVal" step="0.1" inputmode="decimal" placeholder="kg/m²" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label for="inputBodyFatVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Lemak (%)</label>
+                  <input type="number" id="inputBodyFatVal" step="0.1" inputmode="decimal" placeholder="%" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-0.5">
+                <div>
+                  <label for="inputMuscleVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Otot (%)</label>
+                  <input type="number" id="inputMuscleVal" step="0.1" inputmode="decimal" placeholder="%" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label for="inputVisceralVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">Visceral</label>
+                  <input type="number" id="inputVisceralVal" step="1" inputmode="numeric" placeholder="1–20" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label for="inputBmrVal" class="block text-[9px] font-bold text-slate-400 uppercase mb-0.5">BMR (kkal)</label>
+                  <input type="number" id="inputBmrVal" inputmode="numeric" placeholder="kkal" class="w-full px-2.5 py-2 rounded-xl text-xs font-extrabold text-slate-900 bg-white border border-slate-200 focus:outline-none focus:border-teal-600" />
+                </div>
+              </div>
+            </div>
+
             <!-- Catatan / Keluhan Singkat -->
             <div>
               <label for="photoNoteInput" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Catatan / Keluhan (Opsional)</label>
@@ -591,14 +646,28 @@
             Pilih salah satu skenario simulasi berikut untuk melihat laporan klinis lengkap tanpa memerlukan API Key:
           </p>
 
-          <button type="button" onclick="runDemoScenario('mcu_combo')" class="w-full p-3.5 rounded-2xl bg-teal-50/70 hover:bg-teal-100/80 border-2 border-teal-300 text-left flex items-center justify-between gap-2 transition">
+          <button type="button" onclick="runDemoScenario('full_3tools')" class="w-full p-3.5 rounded-2xl bg-indigo-50/80 hover:bg-indigo-100/80 border-2 border-indigo-300 text-left flex items-center justify-between gap-2 transition">
             <div>
-              <div class="flex items-center gap-1.5">
-                <p class="text-xs font-extrabold text-teal-950">🩺 Paket Cek Lengkap (4 Parameter)</p>
-              </div>
-              <p class="text-[11px] text-teal-800 mt-0.5">Tensi 118/76 • Gula 96 • Kolesterol 212 • Asam Urat 6.1</p>
+              <p class="text-xs font-extrabold text-indigo-950">🏆 Paket Lengkap 3 Alat Sekaligus</p>
+              <p class="text-[11px] text-indigo-800 mt-0.5">Tensi 113/73 • Darah 3-in-1 • Body Fat 32.4% (BMI 26.4)</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">Terpadu</span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold shrink-0">3 Alat</span>
+          </button>
+
+          <button type="button" onclick="runDemoScenario('body_comp')" class="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 text-left flex items-center justify-between gap-2 transition">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">⚖️ Laporan Timbangan Body Fat</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">BB 70.2 kg • BMI 26.4 • Lemak 32.4% • Otot 62.9%</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">Body Fat</span>
+          </button>
+
+          <button type="button" onclick="runDemoScenario('mcu_combo')" class="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 text-left flex items-center justify-between gap-2 transition">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">🩺 Cek Tensi + Darah 3-in-1</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Tensi 118/76 • Gula 96 • Kolesterol 212 • Asam Urat 6.1</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">Perbatasan</span>
           </button>
 
           <button type="button" onclick="runDemoScenario('bp_normal')" class="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 text-left flex items-center justify-between gap-2 transition">
@@ -607,22 +676,6 @@
               <p class="text-[11px] text-slate-500 mt-0.5">Nadi 76 bpm • Kategori Tekanan Darah Optimal</p>
             </div>
             <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold shrink-0">Optimal</span>
-          </button>
-
-          <button type="button" onclick="runDemoScenario('glucose_border')" class="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 text-left flex items-center justify-between gap-2 transition">
-            <div>
-              <p class="text-xs font-extrabold text-slate-900">🩸 Gula Darah Puasa: 114 mg/dL</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Zona Perbatasan (Prediabetes) • Perlu Kontrol Pola Makan</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold shrink-0">Perbatasan</span>
-          </button>
-
-          <button type="button" onclick="runDemoScenario('lipid_high')" class="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-teal-50 border border-slate-200 text-left flex items-center justify-between gap-2 transition">
-            <div>
-              <p class="text-xs font-extrabold text-slate-900">🧪 Cek Lab: Kolesterol 242 &amp; Asam Urat 7.8</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Di Atas Batas Normal • Disarankan Konsultasi Dokter</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold shrink-0">Tinggi</span>
           </button>
         </div>
       </div>
@@ -1177,7 +1230,13 @@
     }
 
     function resetUnifiedFormInputs() {
-      ['inputSys', 'inputDia', 'inputPulse', 'inputGlucoseVal', 'inputCholVal', 'inputUricVal', 'photoNoteInput'].forEach((id) => {
+      [
+        'inputSys', 'inputDia', 'inputPulse',
+        'inputGlucoseVal', 'inputCholVal', 'inputUricVal',
+        'inputWeightVal', 'inputBmiVal', 'inputBodyFatVal',
+        'inputMuscleVal', 'inputVisceralVal', 'inputBmrVal',
+        'photoNoteInput'
+      ].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -1311,10 +1370,27 @@
       const glucoseTiming = document.getElementById('inputGlucoseTiming')?.value || 'puasa';
       const cholesterol = Number(document.getElementById('inputCholVal')?.value) || null;
       const uricAcid = Number(document.getElementById('inputUricVal')?.value) || null;
+
+      // Data Timbangan Digital Body Fat
+      const weight = Number(document.getElementById('inputWeightVal')?.value) || null;
+      const bmi = Number(document.getElementById('inputBmiVal')?.value) || null;
+      const bodyFat = Number(document.getElementById('inputBodyFatVal')?.value) || null;
+      const muscle = Number(document.getElementById('inputMuscleVal')?.value) || null;
+      const visceralFat = Number(document.getElementById('inputVisceralVal')?.value) || null;
+      const bmr = Number(document.getElementById('inputBmrVal')?.value) || null;
+
       const note = (document.getElementById('photoNoteInput')?.value || '').trim();
 
-      const hasManualNumbers = Boolean(sys || dia || pulse || glucose || cholesterol || uricAcid);
-      return { sys, dia, pulse, glucose, glucoseTiming, cholesterol, uricAcid, note, hasManualNumbers };
+      const hasManualNumbers = Boolean(
+        sys || dia || pulse || glucose || cholesterol || uricAcid ||
+        weight || bmi || bodyFat || muscle || visceralFat || bmr
+      );
+      return {
+        sys, dia, pulse,
+        glucose, glucoseTiming, cholesterol, uricAcid,
+        weight, bmi, bodyFat, muscle, visceralFat, bmr,
+        note, hasManualNumbers
+      };
     }
 
     async function analyzeUnifiedHealthCheck() {
@@ -1369,11 +1445,21 @@
       if (manual.glucose) manualSummaryLines.push(`- Gula Darah (${timingMap[manual.glucoseTiming] || manual.glucoseTiming}): ${manual.glucose} mg/dL`);
       if (manual.cholesterol) manualSummaryLines.push(`- Kolesterol Total: ${manual.cholesterol} mg/dL`);
       if (manual.uricAcid) manualSummaryLines.push(`- Asam Urat: ${manual.uricAcid} mg/dL`);
+      if (manual.weight) manualSummaryLines.push(`- Berat Badan: ${manual.weight} kg`);
+      if (manual.bmi) manualSummaryLines.push(`- BMI: ${manual.bmi}`);
+      if (manual.bodyFat) manualSummaryLines.push(`- Lemak Tubuh: ${manual.bodyFat}%`);
+      if (manual.muscle) manualSummaryLines.push(`- Massa Otot: ${manual.muscle}%`);
+      if (manual.visceralFat) manualSummaryLines.push(`- Lemak Visceral: ${manual.visceralFat}`);
+      if (manual.bmr) manualSummaryLines.push(`- BMR: ${manual.bmr} kkal`);
 
-      const systemPrompt = `Kamu adalah Asisten Edukasi Kesehatan Klinis yang ramah, empatik, dan akurat. Tugasmu menganalisis SEMUA hasil tes kesehatan pengguna sekaligus dalam satu sesi terpadu—baik yang berasal dari satu atau beberapa foto alat medis/lembar lab, maupun dari angka input manual pengguna, serta melihat keterkaitan antar-hasil tersebut berdasarkan profil klinis pengguna.
+      const systemPrompt = `Kamu adalah Asisten Edukasi Kesehatan Klinis yang ramah, empatik, dan akurat. Tugasmu menganalisis SEMUA hasil tes kesehatan pengguna sekaligus dalam satu sesi terpadu dari 3 jenis perangkat utama:
+1. Tensimeter (Tekanan Darah & Nadi)
+2. Alat Cek Darah 3-in-1 (Gula Darah, Kolesterol Total, Asam Urat)
+3. Timbangan Digital Body Fat / Komposisi Tubuh (Berat Badan, BMI, Lemak Tubuh %, Lemak Subkutan, Lemak Visceral, Otot %, Otot Tengkorak %, Air dalam Tubuh %, Protein %, BMR, SMI) — baik dari foto/screenshot laporan aplikasi timbangan maupun angka manual.
+Analisis juga keterkaitan metabolik antar-alat tersebut (misalnya hubungan lemak tubuh/visceral dengan kolesterol, gula darah, dan tekanan darah) berdasarkan profil klinis pengguna.
 Selalu balas HANYA dalam format JSON valid dengan struktur persis berikut:
 {
-  "title": "Judul ringkas pemeriksaan terpadu (misal: Cek Kesehatan Terpadu / Tekanan Darah & Gula Darah)",
+  "title": "Judul ringkas pemeriksaan terpadu (misal: Cek Terpadu: Tensi, Darah & Komposisi Tubuh)",
   "statusLevel": "OPTIMAL" | "PERBATASAN" | "TINGGI",
   "statusLabel": "Label status keseluruhan singkat (misal: Optimal, Perbatasan, Perlu Perhatian)",
   "metrics": {
@@ -1383,18 +1469,24 @@ Selalu balas HANYA dalam format JSON valid dengan struktur persis berikut:
     "glucose": number_atau_null,
     "glucoseTiming": "Puasa" | "2 Jam PP" | "Sewaktu" | null,
     "cholesterol": number_atau_null,
-    "uricAcid": number_atau_null
+    "uricAcid": number_atau_null,
+    "weight": number_atau_null,
+    "bmi": number_atau_null,
+    "bodyFat": number_atau_null,
+    "muscle": number_atau_null,
+    "visceralFat": number_atau_null,
+    "bmr": number_atau_null
   },
   "gauges": [
     {
-      "label": "Nama parameter (misal: Sistolik / SYS, Gula Darah Puasa, Kolesterol Total)",
-      "valueText": "113 mmHg",
+      "label": "Nama parameter (misal: Sistolik / SYS, Gula Darah Puasa, Kolesterol Total, BMI, Lemak Tubuh %, Massa Otot %, Lemak Visceral)",
+      "valueText": "32.4 %",
       "percent": 0-100,
       "zone": "OPTIMAL" | "PERBATASAN" | "TINGGI",
-      "refRange": "Normal: < 120 mmHg"
+      "refRange": "Normal: 10.0 – 20.0 %"
     }
   ],
-  "explanation": "Kesimpulan komprehensif dan informatif dalam beberapa poin atau paragraf terstruktur yang menjelaskan: (1) arti klinis dari setiap parameter hasil tes secara mendetail, (2) hubungan atau interaksi antar-parameter apabila lebih dari satu parameter diperiksa, serta (3) penyesuaian dan implikasi khusus berdasarkan usia, jenis kelamin/kondisi kehamilan-menyusui, dan riwayat penyakit pengguna.",
+  "explanation": "Kesimpulan komprehensif dan informatif dalam beberapa poin terstruktur yang menjelaskan: (1) arti klinis dari setiap parameter alat yang diperiksa, (2) keterkaitan metabolik antar-alat (misalnya komposisi lemak/otot terhadap profil darah & tensi), serta (3) penyesuaian berdasarkan usia, jenis kelamin/kondisi kehamilan-menyusui, dan riwayat penyakit pengguna.",
   "advice": ["Saran praktis terpadu 1", "Saran praktis terpadu 2", "Saran praktis terpadu 3"]
 }`;
 
@@ -1674,6 +1766,94 @@ Instruksi penting:
         });
       }
 
+      // 5. Timbangan Digital Body Fat (Komposisi Tubuh)
+      const hasBodyComp = Boolean(manual.weight || manual.bmi || manual.bodyFat || manual.muscle || manual.visceralFat || manual.bmr);
+      if (hasBodyComp) {
+        titleParts.push('Komposisi Tubuh');
+        const bodyDetails = [];
+
+        if (manual.weight) {
+          bodyDetails.push(`Berat Badan ${manual.weight} kg`);
+        }
+
+        if (manual.bmi) {
+          let bmiZone = 'OPTIMAL';
+          if (manual.bmi >= 25.0) {
+            bmiZone = manual.bmi >= 27.0 ? 'TINGGI' : 'PERBATASAN';
+            escalateStatus(bmiZone, bmiZone === 'TINGGI' ? 'Tinggi' : 'Perbatasan');
+          } else if (manual.bmi < 18.5) {
+            bmiZone = 'PERBATASAN';
+            escalateStatus('PERBATASAN', 'Perbatasan');
+          }
+          bodyDetails.push(`BMI ${manual.bmi} (${bmiZone === 'OPTIMAL' ? 'Normal' : (manual.bmi < 18.5 ? 'Kurus' : 'Berlebih/Obesitas')})`);
+          gauges.push({
+            label: 'Indeks Massa Tubuh (BMI)',
+            valueText: `${manual.bmi} kg/m²`,
+            percent: clampPct(manual.bmi, 15, 35),
+            zone: bmiZone,
+            refRange: 'Normal Asia: 18.5 – 24.9'
+          });
+        }
+
+        if (manual.bodyFat) {
+          const maxFat = profileState.gender === 'Perempuan' ? 28.0 : 20.0;
+          const minFat = profileState.gender === 'Perempuan' ? 18.0 : 10.0;
+          let bfZone = 'OPTIMAL';
+          if (manual.bodyFat > maxFat) {
+            bfZone = manual.bodyFat >= maxFat + 5 ? 'TINGGI' : 'PERBATASAN';
+            escalateStatus(bfZone, bfZone === 'TINGGI' ? 'Tinggi' : 'Perbatasan');
+          } else if (manual.bodyFat < minFat) {
+            bfZone = 'PERBATASAN';
+            escalateStatus('PERBATASAN', 'Perbatasan');
+          }
+          bodyDetails.push(`Lemak Tubuh ${manual.bodyFat}% (standar ${profileState.gender.toLowerCase()} ${minFat}–${maxFat}%)`);
+          gauges.push({
+            label: 'Lemak Tubuh (%)',
+            valueText: `${manual.bodyFat} %`,
+            percent: clampPct(manual.bodyFat, 5, 45),
+            zone: bfZone,
+            refRange: `Standar ${profileState.gender}: ${minFat} – ${maxFat}%`
+          });
+        }
+
+        if (manual.muscle) {
+          const minMuscle = profileState.gender === 'Perempuan' ? 60.0 : 70.0;
+          const mZone = manual.muscle < minMuscle ? 'PERBATASAN' : 'OPTIMAL';
+          if (mZone === 'PERBATASAN') escalateStatus('PERBATASAN', 'Perbatasan');
+          bodyDetails.push(`Massa Otot ${manual.muscle}% (target ≥${minMuscle}%)`);
+          gauges.push({
+            label: 'Massa Otot (%)',
+            valueText: `${manual.muscle} %`,
+            percent: clampPct(manual.muscle, 45, 90),
+            zone: mZone,
+            refRange: `Standar: ≥ ${minMuscle}%`
+          });
+        }
+
+        if (manual.visceralFat) {
+          let vZone = 'OPTIMAL';
+          if (manual.visceralFat >= 15) { vZone = 'TINGGI'; escalateStatus('TINGGI', 'Tinggi'); }
+          else if (manual.visceralFat >= 10) { vZone = 'PERBATASAN'; escalateStatus('PERBATASAN', 'Perbatasan'); }
+          bodyDetails.push(`Lemak Visceral level ${manual.visceralFat} (aman 1–9)`);
+          gauges.push({
+            label: 'Indeks Lemak Visceral',
+            valueText: `Level ${manual.visceralFat}`,
+            percent: clampPct(manual.visceralFat, 1, 20),
+            zone: vZone,
+            refRange: 'Standar Aman: 1 – 9'
+          });
+        }
+
+        if (manual.bmr) {
+          bodyDetails.push(`BMR ${manual.bmr} kkal/hari`);
+        }
+
+        summaryParts.push(`• Komposisi Tubuh (Body Fat Scale): Tercatat ${bodyDetails.join(', ')}. Kadar lemak tubuh dan lemak visceral yang tinggi dapat memengaruhi sensitivitas insulin serta profil kolesterol darah, sehingga peningkatan massa otot melalui latihan beban ringan dan asupan protein cukup sangat dianjurkan.`);
+        if (overallLevel !== 'OPTIMAL') {
+          adviceSet.add('Kombinasikan latihan kardio 30 menit dengan latihan kekuatan otot 2–3x seminggu serta penuhi asupan protein harian.');
+        }
+      }
+
       if (adviceSet.size === 0) {
         adviceSet.add('Pertahankan gaya hidup sehat, cukup minum air putih, dan tidur 7–8 jam per malam.');
       }
@@ -1698,7 +1878,13 @@ Instruksi penting:
           glucose: manual.glucose,
           glucoseTiming: manual.glucose ? timingName : null,
           cholesterol: manual.cholesterol,
-          uricAcid: manual.uricAcid
+          uricAcid: manual.uricAcid,
+          weight: manual.weight,
+          bmi: manual.bmi,
+          bodyFat: manual.bodyFat,
+          muscle: manual.muscle,
+          visceralFat: manual.visceralFat,
+          bmr: manual.bmr
         },
         gauges,
         explanation: summaryParts.join('\n\n'),
@@ -1712,8 +1898,51 @@ Instruksi penting:
     function runDemoScenario(type) {
       const profileDesc = getProfileLabelText();
       const scenarios = {
+        full_3tools: {
+          title: 'Paket Lengkap 3 Alat (Tensi, Darah & Body Fat)',
+          statusLevel: 'PERBATASAN',
+          statusLabel: 'Perbatasan',
+          metrics: {
+            sys: 113, dia: 73, pulse: 76,
+            glucose: 94, glucoseTiming: 'Puasa', cholesterol: 192, uricAcid: 5.8,
+            weight: 70.2, bmi: 26.4, bodyFat: 32.4, muscle: 62.9, visceralFat: 9, bmr: 1395
+          },
+          gauges: [
+            { label: 'Tekanan Darah (SYS/DIA)', valueText: '113/73 mmHg', percent: 37, zone: 'OPTIMAL', refRange: 'Optimal: < 120/80 mmHg' },
+            { label: 'Gula Darah Puasa', valueText: '94 mg/dL', percent: 38, zone: 'OPTIMAL', refRange: 'Normal Puasa: 70 – 99 mg/dL' },
+            { label: 'Kolesterol & Asam Urat', valueText: '192 / 5.8 mg/dL', percent: 44, zone: 'OPTIMAL', refRange: 'Kol <200 • Urat ≤7.0' },
+            { label: 'BMI (Indeks Massa Tubuh)', valueText: '26.4 kg/m²', percent: 58, zone: 'PERBATASAN', refRange: 'Normal: 18.5 – 24.9' },
+            { label: 'Lemak Tubuh (%)', valueText: '32.4 %', percent: 76, zone: 'TINGGI', refRange: 'Standar Pria: 10.0 – 20.0%' },
+            { label: 'Massa Otot (%)', valueText: '62.9 %', percent: 34, zone: 'PERBATASAN', refRange: 'Standar Pria: 70.2 – 86.0%' }
+          ],
+          explanation: '• Tekanan Darah (113/73 mmHg, Nadi 76 bpm) & Cek Darah 3-in-1 (Gula 94, Kolesterol 192, Asam Urat 5.8 mg/dL): Seluruh parameter hemodinamik dan profil darah saat ini berada dalam rentang optimal/normal.\n\n• Komposisi Tubuh / Body Fat (BB 70.2 kg, BMI 26.4, Lemak Tubuh 32.4%, Otot 62.9%, Visceral Level 9): Persentase lemak tubuh tergolong berlebih dan massa otot berada di bawah rentang standar (70.2–86.0%) dengan BMR 1.395 kkal.\n\n• Keterkaitan Metabolik: Meskipun hasil cek darah dan tensi saat ini masih bagus, rasio lemak tubuh yang tinggi disertai massa otot yang rendah dapat menurunkan laju metabolisme basal dan meningkatkan risiko kenaikan gula darah maupun kolesterol di kemudian hari jika tidak dikoreksi.',
+          advice: [
+            'Fokus pada defisit kalori bertahap serta tingkatkan asupan protein harian (telur, ikan, dada ayam, tempe) untuk menaikkan massa otot.',
+            'Kombinasikan latihan kekuatan otot (resistance training) 3x seminggu dengan jalan cepat 30 menit untuk memangkas lemak tubuh.',
+            'Pertahankan pola makan rendah gula dan garam agar tensi serta profil darah tetap optimal.'
+          ]
+        },
+        body_comp: {
+          title: 'Laporan Komposisi Tubuh (Body Fat Scale)',
+          statusLevel: 'TINGGI',
+          statusLabel: 'Lemak Berlebih',
+          metrics: { weight: 70.2, bmi: 26.4, bodyFat: 32.4, muscle: 62.9, visceralFat: 9, bmr: 1395 },
+          gauges: [
+            { label: 'Berat Badan (kg)', valueText: '70.2 kg', percent: 62, zone: 'PERBATASAN', refRange: 'Standar: 49.7 – 67.2 kg' },
+            { label: 'BMI (Indeks Massa Tubuh)', valueText: '26.4 kg/m²', percent: 58, zone: 'PERBATASAN', refRange: 'Normal: 18.5 – 24.9' },
+            { label: 'Lemak Tubuh (%)', valueText: '32.4 %', percent: 76, zone: 'TINGGI', refRange: 'Standar: 10.0 – 20.0%' },
+            { label: 'Massa Otot (%)', valueText: '62.9 %', percent: 34, zone: 'PERBATASAN', refRange: 'Standar: 70.2 – 86.0%' },
+            { label: 'Indeks Lemak Visceral', valueText: 'Level 9', percent: 45, zone: 'OPTIMAL', refRange: 'Aman: 1 – 9' }
+          ],
+          explanation: '• Status Berat & Lemak Tubuh: Berat badan 70.2 kg (BMI 26.4) dengan persentase lemak tubuh 32.4% (massa lemak 22.7 kg) menunjukkan kelebihan cadangan lemak tubuh di atas batas ideal 20.0%.\n\n• Massa Otot & Metabolisme: Persentase otot 62.9% (otot rangka 37.7%) dan kadar air tubuh 49.6% masih di bawah standar ideal, sehingga BMR berada di 1.395 kkal/hari.\n\n• Lemak Visceral (Level 9): Masih berada di batas atas zona aman (1–9), sehingga sangat tepat jika mulai dikendalikan sekarang.',
+          advice: [
+            'Targetkan penurunan lemak bertahap sekitar 0.5 kg per minggu melalui pengurangan gorengan dan minuman manis.',
+            'Perbanyak minum air putih (minimal 2–2.5 liter/hari) untuk memperbaiki hidrasi sel dan kadar air tubuh.',
+            'Lakukan latihan beban/kalistenik rutin agar massa otot meningkat dan BMR ikut naik.'
+          ]
+        },
         mcu_combo: {
-          title: 'Paket Cek Terpadu (4 Parameter)',
+          title: 'Cek Tensi + Darah 3-in-1',
           statusLevel: 'PERBATASAN',
           statusLabel: 'Perbatasan',
           metrics: { sys: 118, dia: 76, pulse: 74, glucose: 96, glucoseTiming: 'Puasa', cholesterol: 212, uricAcid: 6.1 },
@@ -1741,33 +1970,10 @@ Instruksi penting:
           ],
           explanation: '• Tekanan Sistolik (113 mmHg) & Diastolik (73 mmHg): Berada pada kategori optimal (<120/80 mmHg). Angka ini menunjukkan jantung mampu memompa darah dengan efisien tanpa tekanan berlebih pada dinding arteri.\n\n• Denyut Nadi (76 bpm): Irama jantung saat istirahat berada tepat di tengah rentang normal (60–100 kali/menit), selaras dengan tekanan darah yang stabil.',
           advice: ['Pertahankan pola hidup aktif dan asupan garam seimbang.', 'Catat pemeriksaan berkala setiap pekan untuk memantau konsistensi.']
-        },
-        glucose_border: {
-          title: 'Gula Darah Puasa: 114 mg/dL',
-          statusLevel: 'PERBATASAN',
-          statusLabel: 'Perbatasan',
-          metrics: { glucose: 114, glucoseTiming: 'Puasa' },
-          gauges: [
-            { label: 'Glukosa Puasa', valueText: '114 mg/dL', percent: 55, zone: 'PERBATASAN', refRange: 'Normal Puasa: 70 – 99 mg/dL' }
-          ],
-          explanation: '• Glukosa Darah Puasa (114 mg/dL): Berada di zona perbatasan atau prediabetes (100–125 mg/dL), sedikit di atas batas normal (<100 mg/dL).\n\n• Makna Klinis: Tubuh mulai menunjukkan penurunan sensitivitas insulin ringan saat berpuasa, namun kondisi ini belum termasuk diabetes dan masih sangat dapat dikembalikan ke angka normal melalui pengaturan pola makan serta olahraga rutin.',
-          advice: ['Kurangi minuman manis, tepung olahan, dan porsi nasi berlebihan.', 'Lakukan olahraga aerobik ringan seperti jalan cepat 150 menit per minggu.']
-        },
-        lipid_high: {
-          title: 'Cek Lab: Kolesterol 242 & Asam Urat 7.8',
-          statusLevel: 'TINGGI',
-          statusLabel: 'Tinggi',
-          metrics: { cholesterol: 242, uricAcid: 7.8 },
-          gauges: [
-            { label: 'Kolesterol Total', valueText: '242 mg/dL', percent: 76, zone: 'TINGGI', refRange: 'Ideal: < 200 mg/dL' },
-            { label: 'Asam Urat', valueText: '7.8 mg/dL', percent: 72, zone: 'TINGGI', refRange: 'Normal: ≤ 7.0 mg/dL' }
-          ],
-          explanation: '• Kolesterol Total (242 mg/dL): Berada di kategori tinggi (≥240 mg/dL), yang meningkatkan risiko penumpukan plak lemak pada pembuluh darah bila dibiarkan terus-menerus.\n\n• Asam Urat (7.8 mg/dL): Melampaui batas normal harian sehingga berpotensi memicu pembengkakan atau nyeri sendi mendadak (gout) serta membebani fungsi penyaringan ginjal.',
-          advice: ['Hindari jeroan, santan kental, gorengan, makanan laut tinggi purin, dan minuman manis.', 'Perbanyak air putih dan konsultasikan hasil laboratorium ini ke dokter.']
         }
       };
 
-      const chosen = scenarios[type] || scenarios.bp_normal;
+      const chosen = scenarios[type] || scenarios.full_3tools;
       closeCheckBottomSheet();
       saveRecordAndRender({
         id: Date.now(),
@@ -1813,6 +2019,7 @@ Instruksi penting:
       const pulseRecs = records.filter((r) => r.metrics && r.metrics.pulse);
       const glucRecs = records.filter((r) => r.metrics && r.metrics.glucose);
       const cholRecs = records.filter((r) => r.metrics && r.metrics.cholesterol);
+      const bodyRecs = records.filter((r) => r.metrics && (r.metrics.weight || r.metrics.bmi || r.metrics.bodyFat || r.metrics.muscle || r.metrics.visceralFat));
 
       // 1. Tekanan Darah
       const bpValEl = document.getElementById('bentoBpValue');
@@ -1920,67 +2127,96 @@ Instruksi penting:
         if (cholBadgeEl) cholBadgeEl.classList.add('hidden');
         if (cholSubEl) cholSubEl.classList.add('hidden');
       }
+
+      // 5. Komposisi Tubuh (Body Fat Scale)
+      const bodyBadgeEl = document.getElementById('bentoBodyBadge');
+      const weightBmiEl = document.getElementById('bentoWeightBmiVal');
+      const bodyFatEl = document.getElementById('bentoBodyFatVal');
+      const muscleVisEl = document.getElementById('bentoMuscleVisVal');
+
+      if (bodyRecs.length > 0) {
+        const latestB = bodyRecs[0];
+        const m = latestB.metrics;
+        if (bodyBadgeEl) {
+          bodyBadgeEl.textContent = latestB.timestamp;
+          bodyBadgeEl.classList.remove('hidden');
+        }
+        if (weightBmiEl) {
+          if (m.weight && m.bmi) weightBmiEl.textContent = `${m.weight}kg • ${m.bmi}`;
+          else if (m.weight) weightBmiEl.textContent = `${m.weight} kg`;
+          else if (m.bmi) weightBmiEl.textContent = `BMI ${m.bmi}`;
+          else weightBmiEl.textContent = '-- kg';
+        }
+        if (bodyFatEl) {
+          bodyFatEl.textContent = m.bodyFat ? `${m.bodyFat}%` : '-- %';
+        }
+        if (muscleVisEl) {
+          if (m.muscle && m.visceralFat) muscleVisEl.textContent = `${m.muscle}% • V${m.visceralFat}`;
+          else if (m.muscle) muscleVisEl.textContent = `Otot ${m.muscle}%`;
+          else if (m.visceralFat) muscleVisEl.textContent = `Visceral ${m.visceralFat}`;
+          else muscleVisEl.textContent = '--';
+        }
+      } else {
+        if (bodyBadgeEl) bodyBadgeEl.classList.add('hidden');
+        if (weightBmiEl) weightBmiEl.textContent = '-- kg';
+        if (bodyFatEl) bodyFatEl.textContent = '-- %';
+        if (muscleVisEl) muscleVisEl.textContent = '--';
+      }
     }
 
     function renderActiveReportCard(rec) {
       const sec = document.getElementById('activeReportSection');
-      const card = document.getElementById('reportMainCard');
-      const badge = document.getElementById('reportStatusBadge');
+      const card = document.getElementById('activeReportCard');
+      const pill = document.getElementById('reportStatusPill');
+      const srcTag = document.getElementById('reportSourceTag');
       const titleEl = document.getElementById('reportTitleText');
-      const metaEl = document.getElementById('reportProfileMeta');
-      const gaugesEl = document.getElementById('spectrumGaugesList');
+      const metaEl = document.getElementById('reportMetaSub');
+      const gaugesEl = document.getElementById('spectrumGaugesContainer');
       const expEl = document.getElementById('reportExplanationText');
       const advEl = document.getElementById('reportAdviceList');
+
       if (!sec || !rec) return;
 
       if (titleEl) titleEl.textContent = rec.title;
       if (metaEl) metaEl.textContent = `${rec.profile} • ${rec.timestamp}`;
+      if (srcTag) srcTag.textContent = rec.source || 'Analisis';
       if (expEl) expEl.textContent = rec.explanation;
 
-      if (rec.statusLevel === 'TINGGI') {
-        if (card) card.className = 'bg-white rounded-3xl p-5 border-2 border-rose-300 shadow-sm space-y-4';
-        if (badge) {
-          badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-rose-100 text-rose-800';
-          badge.textContent = `🚨 ${rec.statusLabel}`;
+      if (pill && card) {
+        if (rec.statusLevel === 'TINGGI') {
+          pill.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-rose-100 text-rose-800';
+          card.className = 'bg-white rounded-3xl p-5 border-2 border-rose-400/70 shadow-sm space-y-4';
+        } else if (rec.statusLevel === 'PERBATASAN') {
+          pill.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800';
+          card.className = 'bg-white rounded-3xl p-5 border-2 border-amber-400/70 shadow-sm space-y-4';
+        } else {
+          pill.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800';
+          card.className = 'bg-white rounded-3xl p-5 border-2 border-teal-500/50 shadow-sm space-y-4';
         }
-      } else if (rec.statusLevel === 'PERBATASAN') {
-        if (card) card.className = 'bg-white rounded-3xl p-5 border-2 border-amber-300 shadow-sm space-y-4';
-        if (badge) {
-          badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800';
-          badge.textContent = `⚠️ ${rec.statusLabel}`;
-        }
-      } else {
-        if (card) card.className = 'bg-white rounded-3xl p-5 border-2 border-emerald-300 shadow-sm space-y-4';
-        if (badge) {
-          badge.className = 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800';
-          badge.textContent = `✅ ${rec.statusLabel}`;
-        }
+        pill.textContent = rec.statusLabel || rec.statusLevel;
       }
 
       if (gaugesEl) {
         gaugesEl.innerHTML = '';
         (rec.gauges || []).forEach((g) => {
           const pct = Math.max(4, Math.min(96, Number(g.percent) || 50));
-          const pinColor = g.zone === 'TINGGI' ? 'bg-rose-600 border-white' : (g.zone === 'PERBATASAN' ? 'bg-amber-500 border-white' : 'bg-emerald-600 border-white');
+          const pinColor = g.zone === 'TINGGI'
+            ? 'bg-rose-600 ring-rose-200'
+            : (g.zone === 'PERBATASAN' ? 'bg-amber-500 ring-amber-200' : 'bg-emerald-600 ring-emerald-200');
+
           const row = document.createElement('div');
-          row.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2';
+          row.className = 'p-3 rounded-2xl bg-slate-50/90 border border-slate-200/70 space-y-2';
           row.innerHTML = `
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-slate-700">${escapeHtml(g.label)}</span>
               <span class="font-black text-slate-900">${escapeHtml(g.valueText)}</span>
             </div>
-            <div class="relative h-2.5 rounded-full overflow-hidden flex bg-slate-200">
-              <div class="w-[45%] bg-emerald-400"></div>
-              <div class="w-[30%] bg-amber-400"></div>
-              <div class="w-[25%] bg-rose-400"></div>
+            <div class="relative h-2.5 rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500">
+              <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full ${pinColor} border-2 border-white ring-4 shadow-sm" style="left: ${pct}%"></div>
             </div>
-            <div class="relative h-2 -mt-3.5 pointer-events-none">
-              <span style="left: ${pct}%" class="absolute -translate-x-1/2 w-3.5 h-3.5 rounded-full ${pinColor} border-2 shadow-sm"></span>
-            </div>
-            <div class="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
-              <span>Optimal</span>
+            <div class="flex items-center justify-between text-[10px] text-slate-400 font-medium">
               <span>${escapeHtml(g.refRange || '')}</span>
-              <span>Tinggi</span>
+              <span class="font-bold text-slate-600">${escapeHtml(g.zone || '')}</span>
             </div>
           `;
           gaugesEl.appendChild(row);
@@ -1991,8 +2227,8 @@ Instruksi penting:
         advEl.innerHTML = '';
         (rec.advice || []).forEach((item) => {
           const li = document.createElement('li');
-          li.className = 'text-xs text-slate-700 bg-teal-50/60 border border-teal-100 px-3 py-2 rounded-xl flex items-start gap-2';
-          li.innerHTML = `<span class="text-teal-600 font-extrabold">•</span><span>${escapeHtml(item)}</span>`;
+          li.className = 'flex items-start gap-2 leading-relaxed';
+          li.innerHTML = `<span class="text-teal-600 font-extrabold mt-0.5">✓</span><span>${escapeHtml(item)}</span>`;
           advEl.appendChild(li);
         });
       }
@@ -2006,40 +2242,42 @@ Instruksi penting:
       if (sec) sec.classList.add('hidden');
     }
 
-    function copyReportToClipboard() {
+    function copyActiveReportSummary() {
       if (!currentActiveReport) return;
       const r = currentActiveReport;
       const lines = [
-        '🩺 LAPORAN PEMERIKSAAN — SEHATCEK AI',
+        '🩺 RINGKASAN HASIL — SEHATCEK AI',
         '━━━━━━━━━━━━━━━━━━━━━━',
         `Pemeriksaan : ${r.title}`,
         `Status      : ${r.statusLabel}`,
         `Profil      : ${r.profile}`,
         `Waktu       : ${r.timestamp}`,
         '',
-        '📝 KESIMPULAN:',
+        '📌 KESIMPULAN:',
         r.explanation,
         '',
-        '💡 SARAN TINDAK LANJUT:',
+        '💡 SARAN KESEHATAN:',
         ...(r.advice || []).map((a) => `• ${a}`)
-      ].join('\n');
+      ];
 
       const ta = document.createElement('textarea');
-      ta.value = lines;
+      ta.value = lines.join('\n');
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('📋 Ringkasan pemeriksaan disalin!');
+        showToast('📋 Ringkasan hasil berhasil disalin!');
       } catch (_) {
-        showToast('❌ Gagal menyalin teks.');
+        showToast('❌ Gagal menyalin ringkasan.');
       } finally {
         document.body.removeChild(ta);
       }
     }
 
+    // =========================================================================
+    // 9. MODAL RIWAYAT PEMERIKSAAN (HISTORY) & MODAL CHATAI KONTEKSTUAL
     // =========================================================================
     // 9. MODAL RIWAYAT PEMERIKSAAN & MODAL CHATAI KONTEKSTUAL
     // =========================================================================
